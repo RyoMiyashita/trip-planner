@@ -1,30 +1,54 @@
 package main
 
 import (
+	"fmt"
 	"log"
+	"net"
 	"net/http"
-	"time"
 
-	"trip-planner/apps/api/internal/config"
-	"trip-planner/apps/api/internal/handler"
+	"github.com/miyazi/trip-planner/apps/api/internal/config"
+	"github.com/miyazi/trip-planner/apps/api/internal/handler"
+	"github.com/miyazi/trip-planner/apps/api/internal/infrastructure/db"
+	"github.com/miyazi/trip-planner/apps/api/internal/middleware"
+	"github.com/miyazi/trip-planner/apps/api/internal/ogen"
 )
 
 func main() {
-	cfg := config.Load()
-
-	mux := http.NewServeMux()
-	handler.RegisterRoutes(mux)
-
-	server := &http.Server{
-		Addr:         ":" + cfg.Port,
-		Handler:      mux,
-		ReadTimeout:  5 * time.Second,
-		WriteTimeout: 10 * time.Second,
-		IdleTimeout:  30 * time.Second,
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatal(err)
 	}
 
-	log.Printf("api server listening on :%s", cfg.Port)
-	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-		log.Fatalf("failed to start server: %v", err)
+	database, err := db.New(cfg)
+	if err != nil {
+		log.Fatalf("db connect: %v", err)
+	}
+	defer database.Close()
+
+	h := handler.New(database, cfg)
+	secHandler := middleware.NewSecurityHandler(cfg.JWTSecret)
+
+	srv, err := ogen.NewServer(h, secHandler)
+	if err != nil {
+		log.Fatalf("ogen.NewServer: %v", err)
+	}
+
+	withCORS := func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+			if r.Method == http.MethodOptions {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+
+	addr := net.JoinHostPort(cfg.ServerHost, cfg.ServerPort)
+	fmt.Printf("Server starting on %s\n", addr)
+	if err := http.ListenAndServe(addr, withCORS(srv)); err != nil {
+		log.Fatal(err)
 	}
 }
