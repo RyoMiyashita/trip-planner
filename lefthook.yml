@@ -1,0 +1,16 @@
+pre-commit:
+  parallel: true
+  commands:
+    web-lint:
+      root: "apps/web"
+      run: npm run lint
+    web-format-check:
+      root: "apps/web"
+      run: npm run format:check
+    api-lint:
+      root: "apps/api"
+      run: GOLANGCI_LINT_CACHE="../../.cache/golangci-lint" golangci-lint run ./...
+    api-format-check:
+      root: "apps/api"
+      glob: "*.go"
+      run: test -z "$(gofmt -l {staged_files})"

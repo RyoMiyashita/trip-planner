@@ -166,7 +166,9 @@
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .btnSecondary:hover {
@@ -211,7 +213,9 @@
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   padding: 28px 24px;
-  transition: box-shadow 0.15s, transform 0.15s;
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
 }
 
 .featureCard:hover {

@@ -14,13 +14,8 @@ html {
 
 body {
   font-family:
-    'Hiragino Sans',
-    'Hiragino Kaku Gothic ProN',
-    'Noto Sans JP',
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.5;
   background: #f8fafc;
   color: #0f172a;

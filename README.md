@@ -102,6 +102,25 @@ AI と一緒に遊び・旅行プランを作成し、仲間と共有・共同�
 
 ---
 
+## 開発ツール / コード品質
+
+- Frontend lint: Biome
+- Frontend formatter: Biome
+- Backend lint: golangci-lint
+- Backend formatter: gofmt（必要に応じて gofumpt）
+- pre-commit hook: lefthook
+
+### よく使うコマンド
+
+- Frontend lint: `cd apps/web && npm run lint`
+- Frontend format: `cd apps/web && npm run format`
+- Frontend format check: `cd apps/web && npm run format:check`
+- Backend lint: `cd apps/api && GOLANGCI_LINT_CACHE=../../.cache/golangci-lint golangci-lint run ./...`
+- Backend format: `cd apps/api && gofmt -w $(git ls-files '*.go')`
+- lefthook install: `lefthook install`
+
+---
+
 ## アーキテクチャ方針
 
 このプロジェクトはモノリポ構成を採用します。  
