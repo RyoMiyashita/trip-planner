@@ -1,0 +1,305 @@
+/* Page */
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+/* Hero */
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 24px 100px;
+  width: 100%;
+}
+
+.heroInner {
+  flex: 1;
+  min-width: 0;
+}
+
+.badge {
+  display: inline-block;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 20px;
+  border: 1px solid #bfdbfe;
+}
+
+.heroTitle {
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 0 0 20px;
+  color: #0f172a;
+}
+
+.heroSubtitle {
+  font-size: 17px;
+  color: #475569;
+  line-height: 1.7;
+  margin: 0 0 36px;
+}
+
+.heroActions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Hero Visual */
+.heroVisual {
+  flex-shrink: 0;
+  width: 380px;
+}
+
+.heroCard {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+
+.cardHeader {
+  background: #f1f5f9;
+  padding: 12px 16px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.cardDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: block;
+}
+
+.cardBody {
+  padding: 20px;
+}
+
+.cardLabel {
+  font-size: 11px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.cardItem {
+  font-size: 14px;
+  color: #334155;
+  padding: 6px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.cardItem:last-of-type {
+  border-bottom: none;
+}
+
+.cardDivider {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 16px 0;
+}
+
+.cardSchedule {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scheduleRow {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.scheduleTime {
+  color: #3b82f6;
+  font-weight: 600;
+  flex-shrink: 0;
+  width: 44px;
+}
+
+.scheduleEvent {
+  color: #334155;
+}
+
+/* Buttons */
+.btnPrimary {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btnPrimary:hover {
+  background: #1d4ed8;
+}
+
+.btnSecondary {
+  background: #fff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.btnSecondary:hover {
+  border-color: #94a3b8;
+  background: #f8fafc;
+}
+
+/* Features */
+.features {
+  background: #fff;
+  padding: 80px 24px;
+}
+
+.sectionInner {
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.sectionTitle {
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 800;
+  margin: 0 0 12px;
+  color: #0f172a;
+}
+
+.sectionSubtitle {
+  font-size: 16px;
+  color: #64748b;
+  margin: 0 0 48px;
+}
+
+.featureGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+  text-align: left;
+}
+
+.featureCard {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 28px 24px;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.featureCard:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.featureIcon {
+  font-size: 32px;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.featureTitle {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: #0f172a;
+}
+
+.featureDesc {
+  font-size: 14px;
+  color: #64748b;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* CTA */
+.cta {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  padding: 80px 24px;
+  text-align: center;
+}
+
+.ctaTitle {
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 12px;
+}
+
+.ctaSubtitle {
+  font-size: 16px;
+  color: #bfdbfe;
+  margin: 0 0 32px;
+}
+
+.cta .btnPrimary {
+  background: #fff;
+  color: #2563eb;
+  font-size: 16px;
+  padding: 14px 36px;
+}
+
+.cta .btnPrimary:hover {
+  background: #eff6ff;
+}
+
+/* Footer */
+.footer {
+  background: #0f172a;
+  color: #64748b;
+  text-align: center;
+  padding: 24px;
+  font-size: 13px;
+  margin-top: auto;
+}
+
+/* Responsive */
+.br {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .br {
+    display: block;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    flex-direction: column;
+    padding: 60px 24px 80px;
+  }
+
+  .heroVisual {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+}

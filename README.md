@@ -94,7 +94,7 @@ AI と一緒に遊び・旅行プランを作成し、仲間と共有・共同�
 
 ## 技術スタック
 
-- Frontend: Next.js
+- Frontend: React.js
 - Backend: Go
 - Database: MySQL
 - Infrastructure: AWS
@@ -137,7 +137,7 @@ AI と一緒に遊び・旅行プランを作成し、仲間と共有・共同�
 │   └── api/
 │       └── openapi.yaml
 ├── apps/
-│   ├── web/                   # Next.js フロントエンド
+│   ├── web/                   # React.js フロントエンド
 │   │   ├── app/
 │   │   ├── components/
 │   │   ├── features/
@@ -145,7 +145,6 @@ AI と一緒に遊び・旅行プランを作成し、仲間と共有・共同�
 │   │   ├── hooks/
 │   │   ├── styles/
 │   │   ├── public/
-│   │   ├── next.config.js
 │   │   ├── package.json
 │   │   └── tsconfig.json
 │   └── api/                   # Go バックエンド
