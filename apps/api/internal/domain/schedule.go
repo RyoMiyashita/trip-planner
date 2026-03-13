@@ -16,14 +16,14 @@ const (
 )
 
 type ScheduleItem struct {
-	ID          uint64           `db:"id"`
-	GroupID     uint64           `db:"group_id"`
-	Title       string           `db:"title"`
-	Description sql.NullString   `db:"description"`
-	Location    sql.NullString   `db:"location"`
-	StartTime   time.Time        `db:"start_time"`
-	EndTime     sql.NullTime     `db:"end_time"`
-	Type        ScheduleItemType `db:"type"`
-	CreatedBy   uint64           `db:"created_by"`
-	CreatedAt   time.Time        `db:"created_at"`
+	ID          uint64
+	GroupID     uint64
+	Title       string
+	Description sql.NullString
+	Location    sql.NullString
+	StartTime   time.Time
+	EndTime     sql.NullTime
+	Type        ScheduleItemType
+	CreatedBy   uint64
+	CreatedAt   time.Time
 }

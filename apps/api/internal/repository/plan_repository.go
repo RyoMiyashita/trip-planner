@@ -2,27 +2,32 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 
-	"github.com/jmoiron/sqlx"
+	"github.com/miyazi/trip-planner/apps/api/internal/dbgen"
 	"github.com/miyazi/trip-planner/apps/api/internal/domain"
 )
 
 type PlanRepository struct {
-	db *sqlx.DB
+	q *dbgen.Queries
 }
 
-func NewPlanRepository(db *sqlx.DB) *PlanRepository {
-	return &PlanRepository{db: db}
+func NewPlanRepository(db *sql.DB) *PlanRepository {
+	return &PlanRepository{q: dbgen.New(db)}
 }
 
 func (r *PlanRepository) Create(ctx context.Context, plan *domain.Plan) error {
-	result, err := r.db.ExecContext(ctx,
-		`INSERT INTO plans (title, description, destination, start_date, end_date, budget, visibility, owner_id)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		plan.Title, plan.Description, plan.Destination, plan.StartDate, plan.EndDate,
-		plan.Budget, plan.Visibility, plan.OwnerID,
-	)
+	result, err := r.q.CreatePlan(ctx, dbgen.CreatePlanParams{
+		Title:       plan.Title,
+		Description: plan.Description,
+		Destination: plan.Destination,
+		StartDate:   plan.StartDate,
+		EndDate:     plan.EndDate,
+		Budget:      plan.Budget,
+		Visibility:  dbgen.PlansVisibility(plan.Visibility),
+		OwnerID:     plan.OwnerID,
+	})
 	if err != nil {
 		return err
 	}
@@ -35,117 +40,87 @@ func (r *PlanRepository) Create(ctx context.Context, plan *domain.Plan) error {
 }
 
 func (r *PlanRepository) FindByID(ctx context.Context, id uint64) (*domain.Plan, error) {
-	var plan domain.Plan
-	err := r.db.GetContext(ctx, &plan, "SELECT * FROM plans WHERE id = ?", id)
+	row, err := r.q.GetPlanByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	owner, err := r.loadOwner(ctx, plan.OwnerID)
+	owner, err := r.loadOwner(ctx, row.OwnerID)
 	if err != nil {
 		return nil, err
 	}
-	plan.Owner = owner
-	return &plan, nil
+	p := planToDomain(row)
+	p.Owner = owner
+	return p, nil
 }
 
 func (r *PlanRepository) FindAll(ctx context.Context, page, limit int, visibilityFilter string) ([]*domain.Plan, int, error) {
 	offset := (page - 1) * limit
 
-	var countQuery, selectQuery string
-	var args []interface{}
-
-	if visibilityFilter != "" {
-		countQuery = "SELECT COUNT(*) FROM plans WHERE visibility = ?"
-		selectQuery = "SELECT * FROM plans WHERE visibility = ? ORDER BY created_at DESC LIMIT ? OFFSET ?"
-		args = []interface{}{visibilityFilter}
-	} else {
-		countQuery = "SELECT COUNT(*) FROM plans"
-		selectQuery = "SELECT * FROM plans ORDER BY created_at DESC LIMIT ? OFFSET ?"
+	if visibilityFilter != string(domain.VisibilityPublic) {
+		return nil, 0, fmt.Errorf("unsupported visibility filter: %s", visibilityFilter)
 	}
 
-	var total int
-	if visibilityFilter != "" {
-		err := r.db.GetContext(ctx, &total, countQuery, visibilityFilter)
-		if err != nil {
-			return nil, 0, err
-		}
-	} else {
-		err := r.db.GetContext(ctx, &total, countQuery)
-		if err != nil {
-			return nil, 0, err
-		}
-	}
-
-	args = append(args, limit, offset)
-	var plans []*domain.Plan
-	err := r.db.SelectContext(ctx, &plans, selectQuery, args...)
+	total, err := r.q.CountPublicPlans(ctx)
 	if err != nil {
 		return nil, 0, err
 	}
 
-	for _, p := range plans {
-		owner, err := r.loadOwner(ctx, p.OwnerID)
-		if err != nil {
-			return nil, 0, err
-		}
-		p.Owner = owner
+	rows, err := r.q.ListPublicPlans(ctx, dbgen.ListPublicPlansParams{
+		Limit:  int32(limit),
+		Offset: int32(offset),
+	})
+	if err != nil {
+		return nil, 0, err
 	}
 
-	return plans, total, nil
+	plans, err := r.plansWithOwners(ctx, rows)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return plans, int(total), nil
 }
 
 func (r *PlanRepository) FindByOwnerID(ctx context.Context, ownerID uint64, page, limit int) ([]*domain.Plan, int, error) {
 	offset := (page - 1) * limit
 
-	var total int
-	err := r.db.GetContext(ctx, &total, "SELECT COUNT(*) FROM plans WHERE owner_id = ?", ownerID)
+	total, err := r.q.CountPlansByOwner(ctx, ownerID)
 	if err != nil {
 		return nil, 0, err
 	}
 
-	var plans []*domain.Plan
-	err = r.db.SelectContext(ctx, &plans,
-		"SELECT * FROM plans WHERE owner_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
-		ownerID, limit, offset,
-	)
+	rows, err := r.q.ListPlansByOwner(ctx, dbgen.ListPlansByOwnerParams{
+		OwnerID: ownerID,
+		Limit:   int32(limit),
+		Offset:  int32(offset),
+	})
 	if err != nil {
 		return nil, 0, err
 	}
 
-	for _, p := range plans {
-		owner, err := r.loadOwner(ctx, p.OwnerID)
-		if err != nil {
-			return nil, 0, err
-		}
-		p.Owner = owner
+	plans, err := r.plansWithOwners(ctx, rows)
+	if err != nil {
+		return nil, 0, err
 	}
 
-	return plans, total, nil
+	return plans, int(total), nil
 }
 
 func (r *PlanRepository) Update(ctx context.Context, plan *domain.Plan) error {
-	_, err := r.db.ExecContext(ctx,
-		`UPDATE plans SET title = ?, description = ?, destination = ?, start_date = ?,
-		 end_date = ?, budget = ?, visibility = ? WHERE id = ?`,
-		plan.Title, plan.Description, plan.Destination, plan.StartDate,
-		plan.EndDate, plan.Budget, plan.Visibility, plan.ID,
-	)
-	return err
+	return r.q.UpdatePlan(ctx, dbgen.UpdatePlanParams{
+		Title:       plan.Title,
+		Description: plan.Description,
+		Destination: plan.Destination,
+		StartDate:   plan.StartDate,
+		EndDate:     plan.EndDate,
+		Budget:      plan.Budget,
+		Visibility:  dbgen.PlansVisibility(plan.Visibility),
+		ID:          plan.ID,
+	})
 }
 
 func (r *PlanRepository) Delete(ctx context.Context, id uint64) error {
-	result, err := r.db.ExecContext(ctx, "DELETE FROM plans WHERE id = ?", id)
-	if err != nil {
-		return err
-	}
-	rows, err := result.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if rows == 0 {
-		return fmt.Errorf("plan not found")
-	}
-	return nil
+	return r.q.DeletePlan(ctx, id)
 }
 
 func (r *PlanRepository) FindByIDWithOwner(ctx context.Context, id uint64) (*domain.Plan, error) {
@@ -153,10 +128,57 @@ func (r *PlanRepository) FindByIDWithOwner(ctx context.Context, id uint64) (*dom
 }
 
 func (r *PlanRepository) loadOwner(ctx context.Context, ownerID uint64) (*domain.User, error) {
-	var user domain.User
-	err := r.db.GetContext(ctx, &user, "SELECT * FROM users WHERE id = ?", ownerID)
+	u, err := r.q.GetUserByID(ctx, ownerID)
 	if err != nil {
 		return nil, err
 	}
-	return &user, nil
+	return userToDomain(u), nil
+}
+
+func (r *PlanRepository) plansWithOwners(ctx context.Context, rows []dbgen.Plan) ([]*domain.Plan, error) {
+	if len(rows) == 0 {
+		return []*domain.Plan{}, nil
+	}
+
+	ownerIDs := make([]uint64, 0, len(rows))
+	seen := make(map[uint64]bool)
+	for _, row := range rows {
+		if !seen[row.OwnerID] {
+			ownerIDs = append(ownerIDs, row.OwnerID)
+			seen[row.OwnerID] = true
+		}
+	}
+
+	users, err := r.q.ListUsersByIDs(ctx, ownerIDs)
+	if err != nil {
+		return nil, err
+	}
+	userMap := make(map[uint64]*domain.User, len(users))
+	for _, u := range users {
+		userMap[u.ID] = userToDomain(u)
+	}
+
+	plans := make([]*domain.Plan, 0, len(rows))
+	for _, row := range rows {
+		p := planToDomain(row)
+		p.Owner = userMap[row.OwnerID]
+		plans = append(plans, p)
+	}
+	return plans, nil
+}
+
+func planToDomain(p dbgen.Plan) *domain.Plan {
+	return &domain.Plan{
+		ID:          p.ID,
+		Title:       p.Title,
+		Description: p.Description,
+		Destination: p.Destination,
+		StartDate:   p.StartDate,
+		EndDate:     p.EndDate,
+		Budget:      p.Budget,
+		Visibility:  domain.Visibility(p.Visibility),
+		OwnerID:     p.OwnerID,
+		CreatedAt:   p.CreatedAt,
+		UpdatedAt:   p.UpdatedAt,
+	}
 }

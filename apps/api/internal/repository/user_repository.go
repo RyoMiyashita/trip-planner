@@ -2,24 +2,26 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 
-	"github.com/jmoiron/sqlx"
+	"github.com/miyazi/trip-planner/apps/api/internal/dbgen"
 	"github.com/miyazi/trip-planner/apps/api/internal/domain"
 )
 
 type UserRepository struct {
-	db *sqlx.DB
+	q *dbgen.Queries
 }
 
-func NewUserRepository(db *sqlx.DB) *UserRepository {
-	return &UserRepository{db: db}
+func NewUserRepository(db *sql.DB) *UserRepository {
+	return &UserRepository{q: dbgen.New(db)}
 }
 
 func (r *UserRepository) Create(ctx context.Context, user *domain.User) error {
-	result, err := r.db.ExecContext(ctx,
-		"INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
-		user.Name, user.Email, user.PasswordHash,
-	)
+	result, err := r.q.CreateUser(ctx, dbgen.CreateUserParams{
+		Name:         user.Name,
+		Email:        user.Email,
+		PasswordHash: user.PasswordHash,
+	})
 	if err != nil {
 		return err
 	}
@@ -32,19 +34,28 @@ func (r *UserRepository) Create(ctx context.Context, user *domain.User) error {
 }
 
 func (r *UserRepository) FindByEmail(ctx context.Context, email string) (*domain.User, error) {
-	var user domain.User
-	err := r.db.GetContext(ctx, &user, "SELECT * FROM users WHERE email = ?", email)
+	row, err := r.q.GetUserByEmail(ctx, email)
 	if err != nil {
 		return nil, err
 	}
-	return &user, nil
+	return userToDomain(row), nil
 }
 
 func (r *UserRepository) FindByID(ctx context.Context, id uint64) (*domain.User, error) {
-	var user domain.User
-	err := r.db.GetContext(ctx, &user, "SELECT * FROM users WHERE id = ?", id)
+	row, err := r.q.GetUserByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	return &user, nil
+	return userToDomain(row), nil
+}
+
+func userToDomain(u dbgen.User) *domain.User {
+	return &domain.User{
+		ID:           u.ID,
+		Name:         u.Name,
+		Email:        u.Email,
+		PasswordHash: u.PasswordHash,
+		CreatedAt:    u.CreatedAt,
+		UpdatedAt:    u.UpdatedAt,
+	}
 }

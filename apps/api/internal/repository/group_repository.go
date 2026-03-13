@@ -2,25 +2,28 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 
-	"github.com/jmoiron/sqlx"
+	"github.com/miyazi/trip-planner/apps/api/internal/dbgen"
 	"github.com/miyazi/trip-planner/apps/api/internal/domain"
 )
 
 type GroupRepository struct {
-	db *sqlx.DB
+	q *dbgen.Queries
 }
 
-func NewGroupRepository(db *sqlx.DB) *GroupRepository {
-	return &GroupRepository{db: db}
+func NewGroupRepository(db *sql.DB) *GroupRepository {
+	return &GroupRepository{q: dbgen.New(db)}
 }
 
 func (r *GroupRepository) Create(ctx context.Context, group *domain.Group) error {
-	result, err := r.db.ExecContext(ctx,
-		`INSERT INTO trip_groups (name, description, plan_id, owner_id) VALUES (?, ?, ?, ?)`,
-		group.Name, group.Description, group.PlanID, group.OwnerID,
-	)
+	result, err := r.q.CreateGroup(ctx, dbgen.CreateGroupParams{
+		Name:        group.Name,
+		Description: group.Description,
+		PlanID:      group.PlanID,
+		OwnerID:     group.OwnerID,
+	})
 	if err != nil {
 		return err
 	}
@@ -33,11 +36,11 @@ func (r *GroupRepository) Create(ctx context.Context, group *domain.Group) error
 }
 
 func (r *GroupRepository) FindByID(ctx context.Context, id uint64) (*domain.Group, error) {
-	var group domain.Group
-	err := r.db.GetContext(ctx, &group, "SELECT * FROM trip_groups WHERE id = ?", id)
+	row, err := r.q.GetGroupByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
+	group := groupToDomain(row)
 
 	members, err := r.loadMembers(ctx, group.ID)
 	if err != nil {
@@ -46,30 +49,26 @@ func (r *GroupRepository) FindByID(ctx context.Context, id uint64) (*domain.Grou
 	group.Members = members
 
 	if group.PlanID.Valid {
-		var plan domain.Plan
-		err := r.db.GetContext(ctx, &plan, "SELECT * FROM plans WHERE id = ?", group.PlanID.Int64)
+		plan, err := r.q.GetPlanByID(ctx, uint64(group.PlanID.Int64))
 		if err == nil {
-			group.Plan = &plan
+			dp := planToDomain(plan)
+			group.Plan = dp
 		}
 	}
 
-	return &group, nil
+	return group, nil
 }
 
 func (r *GroupRepository) FindByMemberUserID(ctx context.Context, userID uint64) ([]*domain.Group, error) {
-	var groups []*domain.Group
-	err := r.db.SelectContext(ctx, &groups,
-		`SELECT g.* FROM trip_groups g
-		 INNER JOIN group_members gm ON g.id = gm.group_id
-		 WHERE gm.user_id = ?
-		 ORDER BY g.created_at DESC`,
-		userID,
-	)
+	rows, err := r.q.ListGroupsByMemberUserID(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
 
-	for _, g := range groups {
+	groups := make([]*domain.Group, 0, len(rows))
+	for _, row := range rows {
+		g := groupToDomain(row)
+
 		members, err := r.loadMembers(ctx, g.ID)
 		if err != nil {
 			return nil, err
@@ -77,49 +76,49 @@ func (r *GroupRepository) FindByMemberUserID(ctx context.Context, userID uint64)
 		g.Members = members
 
 		if g.PlanID.Valid {
-			var plan domain.Plan
-			err := r.db.GetContext(ctx, &plan, "SELECT * FROM plans WHERE id = ?", g.PlanID.Int64)
+			plan, err := r.q.GetPlanByID(ctx, uint64(g.PlanID.Int64))
 			if err == nil {
-				g.Plan = &plan
+				dp := planToDomain(plan)
+				g.Plan = dp
 			}
 		}
+
+		groups = append(groups, g)
 	}
 
 	return groups, nil
 }
 
 func (r *GroupRepository) AddMember(ctx context.Context, groupID, userID uint64, role domain.MemberRole) error {
-	_, err := r.db.ExecContext(ctx,
-		"INSERT INTO group_members (group_id, user_id, role) VALUES (?, ?, ?)",
-		groupID, userID, role,
-	)
-	return err
+	return r.q.AddGroupMember(ctx, dbgen.AddGroupMemberParams{
+		GroupID: groupID,
+		UserID:  userID,
+		Role:    dbgen.GroupMembersRole(role),
+	})
 }
 
 func (r *GroupRepository) RemoveMember(ctx context.Context, groupID, userID uint64) error {
-	result, err := r.db.ExecContext(ctx,
-		"DELETE FROM group_members WHERE group_id = ? AND user_id = ?",
-		groupID, userID,
-	)
+	_, err := r.q.GetGroupMember(ctx, dbgen.GetGroupMemberParams{
+		GroupID: groupID,
+		UserID:  userID,
+	})
 	if err != nil {
+		if err == sql.ErrNoRows {
+			return fmt.Errorf("member not found")
+		}
 		return err
 	}
-	rows, err := result.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if rows == 0 {
-		return fmt.Errorf("member not found")
-	}
-	return nil
+	return r.q.RemoveGroupMember(ctx, dbgen.RemoveGroupMemberParams{
+		GroupID: groupID,
+		UserID:  userID,
+	})
 }
 
 func (r *GroupRepository) IsMember(ctx context.Context, groupID, userID uint64) (bool, error) {
-	var count int
-	err := r.db.GetContext(ctx, &count,
-		"SELECT COUNT(*) FROM group_members WHERE group_id = ? AND user_id = ?",
-		groupID, userID,
-	)
+	count, err := r.q.IsGroupMember(ctx, dbgen.IsGroupMemberParams{
+		GroupID: groupID,
+		UserID:  userID,
+	})
 	if err != nil {
 		return false, err
 	}
@@ -127,43 +126,74 @@ func (r *GroupRepository) IsMember(ctx context.Context, groupID, userID uint64) 
 }
 
 func (r *GroupRepository) FindMemberByGroupAndUser(ctx context.Context, groupID, userID uint64) (*domain.GroupMember, error) {
-	var member domain.GroupMember
-	err := r.db.GetContext(ctx, &member,
-		"SELECT * FROM group_members WHERE group_id = ? AND user_id = ?",
-		groupID, userID,
-	)
+	row, err := r.q.GetGroupMember(ctx, dbgen.GetGroupMemberParams{
+		GroupID: groupID,
+		UserID:  userID,
+	})
 	if err != nil {
 		return nil, err
 	}
 
-	var user domain.User
-	err = r.db.GetContext(ctx, &user, "SELECT * FROM users WHERE id = ?", member.UserID)
+	member := memberToDomain(row)
+
+	u, err := r.q.GetUserByID(ctx, member.UserID)
 	if err != nil {
 		return nil, err
 	}
-	member.User = &user
+	member.User = userToDomain(u)
 
-	return &member, nil
+	return member, nil
 }
 
 func (r *GroupRepository) loadMembers(ctx context.Context, groupID uint64) ([]domain.GroupMember, error) {
-	var members []domain.GroupMember
-	err := r.db.SelectContext(ctx, &members,
-		"SELECT * FROM group_members WHERE group_id = ?",
-		groupID,
-	)
+	rows, err := r.q.ListGroupMembers(ctx, groupID)
 	if err != nil {
 		return nil, err
 	}
 
-	for i := range members {
-		var user domain.User
-		err := r.db.GetContext(ctx, &user, "SELECT * FROM users WHERE id = ?", members[i].UserID)
-		if err != nil {
-			return nil, err
-		}
-		members[i].User = &user
+	if len(rows) == 0 {
+		return []domain.GroupMember{}, nil
 	}
 
+	userIDs := make([]uint64, len(rows))
+	for i, row := range rows {
+		userIDs[i] = row.UserID
+	}
+
+	users, err := r.q.ListUsersByIDs(ctx, userIDs)
+	if err != nil {
+		return nil, err
+	}
+	userMap := make(map[uint64]*domain.User, len(users))
+	for _, u := range users {
+		userMap[u.ID] = userToDomain(u)
+	}
+
+	members := make([]domain.GroupMember, len(rows))
+	for i, row := range rows {
+		m := memberToDomain(row)
+		m.User = userMap[row.UserID]
+		members[i] = *m
+	}
 	return members, nil
+}
+
+func groupToDomain(g dbgen.TripGroup) *domain.Group {
+	return &domain.Group{
+		ID:          g.ID,
+		Name:        g.Name,
+		Description: g.Description,
+		PlanID:      g.PlanID,
+		OwnerID:     g.OwnerID,
+		CreatedAt:   g.CreatedAt,
+	}
+}
+
+func memberToDomain(m dbgen.GroupMember) *domain.GroupMember {
+	return &domain.GroupMember{
+		GroupID:  m.GroupID,
+		UserID:   m.UserID,
+		Role:     domain.MemberRole(m.Role),
+		JoinedAt: m.JoinedAt,
+	}
 }

@@ -2,27 +2,31 @@ package repository
 
 import (
 	"context"
-	"fmt"
+	"database/sql"
 
-	"github.com/jmoiron/sqlx"
+	"github.com/miyazi/trip-planner/apps/api/internal/dbgen"
 	"github.com/miyazi/trip-planner/apps/api/internal/domain"
 )
 
 type ScheduleRepository struct {
-	db *sqlx.DB
+	q *dbgen.Queries
 }
 
-func NewScheduleRepository(db *sqlx.DB) *ScheduleRepository {
-	return &ScheduleRepository{db: db}
+func NewScheduleRepository(db *sql.DB) *ScheduleRepository {
+	return &ScheduleRepository{q: dbgen.New(db)}
 }
 
 func (r *ScheduleRepository) Create(ctx context.Context, item *domain.ScheduleItem) error {
-	result, err := r.db.ExecContext(ctx,
-		`INSERT INTO schedule_items (group_id, title, description, location, start_time, end_time, type, created_by)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		item.GroupID, item.Title, item.Description, item.Location,
-		item.StartTime, item.EndTime, item.Type, item.CreatedBy,
-	)
+	result, err := r.q.CreateScheduleItem(ctx, dbgen.CreateScheduleItemParams{
+		GroupID:     item.GroupID,
+		Title:       item.Title,
+		Description: item.Description,
+		Location:    item.Location,
+		StartTime:   item.StartTime,
+		EndTime:     item.EndTime,
+		Type:        dbgen.ScheduleItemsType(item.Type),
+		CreatedBy:   item.CreatedBy,
+	})
 	if err != nil {
 		return err
 	}
@@ -35,47 +39,53 @@ func (r *ScheduleRepository) Create(ctx context.Context, item *domain.ScheduleIt
 }
 
 func (r *ScheduleRepository) FindByGroupID(ctx context.Context, groupID uint64) ([]*domain.ScheduleItem, error) {
-	var items []*domain.ScheduleItem
-	err := r.db.SelectContext(ctx, &items,
-		"SELECT * FROM schedule_items WHERE group_id = ? ORDER BY start_time ASC",
-		groupID,
-	)
+	rows, err := r.q.ListScheduleItemsByGroupID(ctx, groupID)
 	if err != nil {
 		return nil, err
+	}
+
+	items := make([]*domain.ScheduleItem, len(rows))
+	for i, row := range rows {
+		items[i] = scheduleItemToDomain(row)
 	}
 	return items, nil
 }
 
 func (r *ScheduleRepository) FindByID(ctx context.Context, id uint64) (*domain.ScheduleItem, error) {
-	var item domain.ScheduleItem
-	err := r.db.GetContext(ctx, &item, "SELECT * FROM schedule_items WHERE id = ?", id)
+	row, err := r.q.GetScheduleItemByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	return &item, nil
+	return scheduleItemToDomain(row), nil
 }
 
 func (r *ScheduleRepository) Update(ctx context.Context, item *domain.ScheduleItem) error {
-	_, err := r.db.ExecContext(ctx,
-		`UPDATE schedule_items SET title = ?, description = ?, location = ?,
-		 start_time = ?, end_time = ?, type = ? WHERE id = ?`,
-		item.Title, item.Description, item.Location,
-		item.StartTime, item.EndTime, item.Type, item.ID,
-	)
-	return err
+	return r.q.UpdateScheduleItem(ctx, dbgen.UpdateScheduleItemParams{
+		Title:       item.Title,
+		Description: item.Description,
+		Location:    item.Location,
+		StartTime:   item.StartTime,
+		EndTime:     item.EndTime,
+		Type:        dbgen.ScheduleItemsType(item.Type),
+		ID:          item.ID,
+	})
 }
 
 func (r *ScheduleRepository) Delete(ctx context.Context, id uint64) error {
-	result, err := r.db.ExecContext(ctx, "DELETE FROM schedule_items WHERE id = ?", id)
-	if err != nil {
-		return err
+	return r.q.DeleteScheduleItem(ctx, id)
+}
+
+func scheduleItemToDomain(s dbgen.ScheduleItem) *domain.ScheduleItem {
+	return &domain.ScheduleItem{
+		ID:          s.ID,
+		GroupID:     s.GroupID,
+		Title:       s.Title,
+		Description: s.Description,
+		Location:    s.Location,
+		StartTime:   s.StartTime,
+		EndTime:     s.EndTime,
+		Type:        domain.ScheduleItemType(s.Type),
+		CreatedBy:   s.CreatedBy,
+		CreatedAt:   s.CreatedAt,
 	}
-	rows, err := result.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if rows == 0 {
-		return fmt.Errorf("schedule item not found")
-	}
-	return nil
 }
