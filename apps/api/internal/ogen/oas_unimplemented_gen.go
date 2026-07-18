@@ -40,6 +40,15 @@ func (UnimplementedHandler) CreatePlan(ctx context.Context, req *CreatePlanReque
 	return r, ht.ErrNotImplemented
 }
 
+// CreatePlanActivity implements createPlanActivity operation.
+//
+// Create an activity for a plan.
+//
+// POST /api/v1/plans/{planId}/activities
+func (UnimplementedHandler) CreatePlanActivity(ctx context.Context, req *CreatePlanActivityRequest, params CreatePlanActivityParams) (r CreatePlanActivityRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CreateScheduleItem implements createScheduleItem operation.
 //
 // Create a schedule item.
@@ -55,6 +64,15 @@ func (UnimplementedHandler) CreateScheduleItem(ctx context.Context, req *CreateS
 //
 // DELETE /api/v1/plans/{planId}
 func (UnimplementedHandler) DeletePlan(ctx context.Context, params DeletePlanParams) (r DeletePlanRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// DeletePlanActivity implements deletePlanActivity operation.
+//
+// Delete a plan activity.
+//
+// DELETE /api/v1/plans/{planId}/activities/{activityId}
+func (UnimplementedHandler) DeletePlanActivity(ctx context.Context, params DeletePlanActivityParams) (r DeletePlanActivityRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -112,6 +130,15 @@ func (UnimplementedHandler) ListGroups(ctx context.Context) (r ListGroupsRes, _ 
 	return r, ht.ErrNotImplemented
 }
 
+// ListPlanActivities implements listPlanActivities operation.
+//
+// List activities for a plan.
+//
+// GET /api/v1/plans/{planId}/activities
+func (UnimplementedHandler) ListPlanActivities(ctx context.Context, params ListPlanActivitiesParams) (r ListPlanActivitiesRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListPlans implements listPlans operation.
 //
 // List plans.
@@ -163,6 +190,15 @@ func (UnimplementedHandler) RemoveMember(ctx context.Context, params RemoveMembe
 //
 // PUT /api/v1/plans/{planId}
 func (UnimplementedHandler) UpdatePlan(ctx context.Context, req *UpdatePlanRequest, params UpdatePlanParams) (r UpdatePlanRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdatePlanActivity implements updatePlanActivity operation.
+//
+// Update a plan activity.
+//
+// PUT /api/v1/plans/{planId}/activities/{activityId}
+func (UnimplementedHandler) UpdatePlanActivity(ctx context.Context, req *UpdatePlanActivityRequest, params UpdatePlanActivityParams) (r UpdatePlanActivityRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

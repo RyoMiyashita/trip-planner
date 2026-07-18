@@ -37,8 +37,10 @@ var operationRolesBearerAuth = map[string][]string{
 	ClonePlanOperation:          []string{},
 	CreateGroupOperation:        []string{},
 	CreatePlanOperation:         []string{},
+	CreatePlanActivityOperation: []string{},
 	CreateScheduleItemOperation: []string{},
 	DeletePlanOperation:         []string{},
+	DeletePlanActivityOperation: []string{},
 	DeleteScheduleItemOperation: []string{},
 	GetGroupOperation:           []string{},
 	GetMeOperation:              []string{},
@@ -47,6 +49,7 @@ var operationRolesBearerAuth = map[string][]string{
 	ListScheduleItemsOperation:  []string{},
 	RemoveMemberOperation:       []string{},
 	UpdatePlanOperation:         []string{},
+	UpdatePlanActivityOperation: []string{},
 	UpdateScheduleItemOperation: []string{},
 }
 

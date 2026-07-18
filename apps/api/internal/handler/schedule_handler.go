@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"errors"
+	"log/slog"
 
 	"github.com/miyazi/trip-planner/apps/api/internal/domain"
 	"github.com/miyazi/trip-planner/apps/api/internal/middleware"
@@ -34,11 +35,14 @@ func (h *Handler) CreateScheduleItem(ctx context.Context, req *ogen.CreateSchedu
 	item, err := h.scheduleUsecase.Create(ctx, uint64(params.GroupId), userID, input)
 	if err != nil {
 		if errors.Is(err, usecase.ErrForbidden) {
+			slog.WarnContext(ctx, "createScheduleItem: forbidden", "groupID", params.GroupId, "userID", userID)
 			return &ogen.CreateScheduleItemUnauthorized{Code: "FORBIDDEN", Message: "not a member"}, nil
 		}
 		if errors.Is(err, usecase.ErrNotFound) {
+			slog.WarnContext(ctx, "createScheduleItem: group not found", "groupID", params.GroupId)
 			return &ogen.CreateScheduleItemNotFound{Code: "NOT_FOUND", Message: "group not found"}, nil
 		}
+		slog.ErrorContext(ctx, "createScheduleItem failed", "error", err, "groupID", params.GroupId, "userID", userID)
 		return &ogen.CreateScheduleItemBadRequest{Code: "BAD_REQUEST", Message: err.Error()}, nil
 	}
 
@@ -54,11 +58,14 @@ func (h *Handler) ListScheduleItems(ctx context.Context, params ogen.ListSchedul
 	items, err := h.scheduleUsecase.GetGroupSchedule(ctx, uint64(params.GroupId), userID)
 	if err != nil {
 		if errors.Is(err, usecase.ErrForbidden) {
+			slog.WarnContext(ctx, "listScheduleItems: forbidden", "groupID", params.GroupId, "userID", userID)
 			return &ogen.ListScheduleItemsUnauthorized{Code: "FORBIDDEN", Message: "not a member"}, nil
 		}
 		if errors.Is(err, usecase.ErrNotFound) {
+			slog.WarnContext(ctx, "listScheduleItems: group not found", "groupID", params.GroupId)
 			return &ogen.ListScheduleItemsNotFound{Code: "NOT_FOUND", Message: "group not found"}, nil
 		}
+		slog.ErrorContext(ctx, "listScheduleItems failed", "error", err, "groupID", params.GroupId)
 		return &ogen.ListScheduleItemsNotFound{Code: "INTERNAL_ERROR", Message: err.Error()}, nil
 	}
 
@@ -100,11 +107,14 @@ func (h *Handler) UpdateScheduleItem(ctx context.Context, req *ogen.UpdateSchedu
 	item, err := h.scheduleUsecase.Update(ctx, uint64(params.ItemId), uint64(params.GroupId), userID, input)
 	if err != nil {
 		if errors.Is(err, usecase.ErrNotFound) {
+			slog.WarnContext(ctx, "updateScheduleItem: not found", "itemID", params.ItemId, "groupID", params.GroupId)
 			return &ogen.UpdateScheduleItemNotFound{Code: "NOT_FOUND", Message: "schedule item not found"}, nil
 		}
 		if errors.Is(err, usecase.ErrForbidden) {
+			slog.WarnContext(ctx, "updateScheduleItem: forbidden", "itemID", params.ItemId, "userID", userID)
 			return &ogen.UpdateScheduleItemUnauthorized{Code: "FORBIDDEN", Message: "not a member"}, nil
 		}
+		slog.ErrorContext(ctx, "updateScheduleItem failed", "error", err, "itemID", params.ItemId, "groupID", params.GroupId)
 		return &ogen.UpdateScheduleItemBadRequest{Code: "BAD_REQUEST", Message: err.Error()}, nil
 	}
 
@@ -120,11 +130,14 @@ func (h *Handler) DeleteScheduleItem(ctx context.Context, params ogen.DeleteSche
 	err := h.scheduleUsecase.Delete(ctx, uint64(params.ItemId), uint64(params.GroupId), userID)
 	if err != nil {
 		if errors.Is(err, usecase.ErrNotFound) {
+			slog.WarnContext(ctx, "deleteScheduleItem: not found", "itemID", params.ItemId, "groupID", params.GroupId)
 			return &ogen.DeleteScheduleItemNotFound{Code: "NOT_FOUND", Message: "schedule item not found"}, nil
 		}
 		if errors.Is(err, usecase.ErrForbidden) {
+			slog.WarnContext(ctx, "deleteScheduleItem: forbidden", "itemID", params.ItemId, "userID", userID)
 			return &ogen.DeleteScheduleItemUnauthorized{Code: "FORBIDDEN", Message: "not a member"}, nil
 		}
+		slog.ErrorContext(ctx, "deleteScheduleItem failed", "error", err, "itemID", params.ItemId, "groupID", params.GroupId)
 		return &ogen.DeleteScheduleItemNotFound{Code: "INTERNAL_ERROR", Message: err.Error()}, nil
 	}
 

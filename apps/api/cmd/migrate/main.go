@@ -4,10 +4,8 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"os/exec"
 
-	"github.com/golang-migrate/migrate/v4"
-	_ "github.com/golang-migrate/migrate/v4/database/mysql"
-	_ "github.com/golang-migrate/migrate/v4/source/file"
 	"github.com/miyazi/trip-planner/apps/api/internal/config"
 )
 
@@ -22,27 +20,30 @@ func main() {
 		direction = os.Args[1]
 	}
 
-	dsn := fmt.Sprintf("mysql://%s:%s@tcp(%s:%s)/%s",
+	url := fmt.Sprintf("mysql://%s:%s@%s:%s/%s",
 		cfg.DBUser, cfg.DBPassword, cfg.DBHost, cfg.DBPort, cfg.DBName)
 
-	m, err := migrate.New("file://migrations", dsn)
-	if err != nil {
-		log.Fatalf("migrate.New: %v", err)
-	}
-	defer m.Close()
-
+	var args []string
 	switch direction {
 	case "up":
-		if err := m.Up(); err != nil && err != migrate.ErrNoChange {
-			log.Fatalf("migrate up: %v", err)
+		args = []string{"migrate", "apply", "--dir", "file://migrations", "--url", url}
+	case "baseline":
+		if len(os.Args) < 3 {
+			log.Fatal("baseline requires a version argument, e.g.: baseline 20260312200004")
 		}
-		fmt.Println("Migration up done")
+		args = []string{"migrate", "apply", "--dir", "file://migrations", "--url", url, "--baseline", os.Args[2]}
 	case "down":
-		if err := m.Down(); err != nil && err != migrate.ErrNoChange {
-			log.Fatalf("migrate down: %v", err)
-		}
-		fmt.Println("Migration down done")
+		args = []string{"migrate", "down", "--dir", "file://migrations", "--url", url, "--dev-url", fmt.Sprintf("docker://mysql/8/%s", cfg.DBName)}
 	default:
 		log.Fatalf("Unknown direction: %s (use up or down)", direction)
+	}
+
+	cmd := exec.Command("atlas", args...)
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	cmd.Stdin = os.Stdin
+
+	if err := cmd.Run(); err != nil {
+		log.Fatalf("atlas migrate %s: %v", direction, err)
 	}
 }

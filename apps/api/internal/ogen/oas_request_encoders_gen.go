@@ -38,6 +38,20 @@ func encodeCreatePlanRequest(
 	return nil
 }
 
+func encodeCreatePlanActivityRequest(
+	req *CreatePlanActivityRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCreateScheduleItemRequest(
 	req *CreateScheduleItemRequest,
 	r *http.Request,
@@ -96,6 +110,20 @@ func encodeRegisterRequest(
 
 func encodeUpdatePlanRequest(
 	req *UpdatePlanRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdatePlanActivityRequest(
+	req *UpdatePlanActivityRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

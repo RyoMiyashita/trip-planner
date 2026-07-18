@@ -48,7 +48,7 @@ func main() {
 
 	addr := net.JoinHostPort(cfg.ServerHost, cfg.ServerPort)
 	fmt.Printf("Server starting on %s\n", addr)
-	if err := http.ListenAndServe(addr, withCORS(srv)); err != nil {
+	if err := http.ListenAndServe(addr, middleware.RequestLogging(withCORS(srv))); err != nil {
 		log.Fatal(err)
 	}
 }

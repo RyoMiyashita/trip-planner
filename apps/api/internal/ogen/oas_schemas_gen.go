@@ -115,6 +115,208 @@ type CreateGroupUnauthorized ErrorResponse
 
 func (*CreateGroupUnauthorized) createGroupRes() {}
 
+type CreatePlanActivityBadRequest ErrorResponse
+
+func (*CreatePlanActivityBadRequest) createPlanActivityRes() {}
+
+type CreatePlanActivityNotFound ErrorResponse
+
+func (*CreatePlanActivityNotFound) createPlanActivityRes() {}
+
+// Ref: #/components/schemas/CreatePlanActivityRequest
+type CreatePlanActivityRequest struct {
+	Date          time.Time                            `json:"date"`
+	StartTime     OptString                            `json:"start_time"`
+	EndTime       OptString                            `json:"end_time"`
+	Title         string                               `json:"title"`
+	Description   OptString                            `json:"description"`
+	Location      OptString                            `json:"location"`
+	Category      OptCreatePlanActivityRequestCategory `json:"category"`
+	SortOrder     OptInt                               `json:"sort_order"`
+	EstimatedCost OptInt                               `json:"estimated_cost"`
+	Memo          OptString                            `json:"memo"`
+}
+
+// GetDate returns the value of Date.
+func (s *CreatePlanActivityRequest) GetDate() time.Time {
+	return s.Date
+}
+
+// GetStartTime returns the value of StartTime.
+func (s *CreatePlanActivityRequest) GetStartTime() OptString {
+	return s.StartTime
+}
+
+// GetEndTime returns the value of EndTime.
+func (s *CreatePlanActivityRequest) GetEndTime() OptString {
+	return s.EndTime
+}
+
+// GetTitle returns the value of Title.
+func (s *CreatePlanActivityRequest) GetTitle() string {
+	return s.Title
+}
+
+// GetDescription returns the value of Description.
+func (s *CreatePlanActivityRequest) GetDescription() OptString {
+	return s.Description
+}
+
+// GetLocation returns the value of Location.
+func (s *CreatePlanActivityRequest) GetLocation() OptString {
+	return s.Location
+}
+
+// GetCategory returns the value of Category.
+func (s *CreatePlanActivityRequest) GetCategory() OptCreatePlanActivityRequestCategory {
+	return s.Category
+}
+
+// GetSortOrder returns the value of SortOrder.
+func (s *CreatePlanActivityRequest) GetSortOrder() OptInt {
+	return s.SortOrder
+}
+
+// GetEstimatedCost returns the value of EstimatedCost.
+func (s *CreatePlanActivityRequest) GetEstimatedCost() OptInt {
+	return s.EstimatedCost
+}
+
+// GetMemo returns the value of Memo.
+func (s *CreatePlanActivityRequest) GetMemo() OptString {
+	return s.Memo
+}
+
+// SetDate sets the value of Date.
+func (s *CreatePlanActivityRequest) SetDate(val time.Time) {
+	s.Date = val
+}
+
+// SetStartTime sets the value of StartTime.
+func (s *CreatePlanActivityRequest) SetStartTime(val OptString) {
+	s.StartTime = val
+}
+
+// SetEndTime sets the value of EndTime.
+func (s *CreatePlanActivityRequest) SetEndTime(val OptString) {
+	s.EndTime = val
+}
+
+// SetTitle sets the value of Title.
+func (s *CreatePlanActivityRequest) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetDescription sets the value of Description.
+func (s *CreatePlanActivityRequest) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// SetLocation sets the value of Location.
+func (s *CreatePlanActivityRequest) SetLocation(val OptString) {
+	s.Location = val
+}
+
+// SetCategory sets the value of Category.
+func (s *CreatePlanActivityRequest) SetCategory(val OptCreatePlanActivityRequestCategory) {
+	s.Category = val
+}
+
+// SetSortOrder sets the value of SortOrder.
+func (s *CreatePlanActivityRequest) SetSortOrder(val OptInt) {
+	s.SortOrder = val
+}
+
+// SetEstimatedCost sets the value of EstimatedCost.
+func (s *CreatePlanActivityRequest) SetEstimatedCost(val OptInt) {
+	s.EstimatedCost = val
+}
+
+// SetMemo sets the value of Memo.
+func (s *CreatePlanActivityRequest) SetMemo(val OptString) {
+	s.Memo = val
+}
+
+type CreatePlanActivityRequestCategory string
+
+const (
+	CreatePlanActivityRequestCategoryTransport     CreatePlanActivityRequestCategory = "transport"
+	CreatePlanActivityRequestCategorySightseeing   CreatePlanActivityRequestCategory = "sightseeing"
+	CreatePlanActivityRequestCategoryMeal          CreatePlanActivityRequestCategory = "meal"
+	CreatePlanActivityRequestCategoryAccommodation CreatePlanActivityRequestCategory = "accommodation"
+	CreatePlanActivityRequestCategoryActivity      CreatePlanActivityRequestCategory = "activity"
+	CreatePlanActivityRequestCategoryShopping      CreatePlanActivityRequestCategory = "shopping"
+	CreatePlanActivityRequestCategoryOther         CreatePlanActivityRequestCategory = "other"
+)
+
+// AllValues returns all CreatePlanActivityRequestCategory values.
+func (CreatePlanActivityRequestCategory) AllValues() []CreatePlanActivityRequestCategory {
+	return []CreatePlanActivityRequestCategory{
+		CreatePlanActivityRequestCategoryTransport,
+		CreatePlanActivityRequestCategorySightseeing,
+		CreatePlanActivityRequestCategoryMeal,
+		CreatePlanActivityRequestCategoryAccommodation,
+		CreatePlanActivityRequestCategoryActivity,
+		CreatePlanActivityRequestCategoryShopping,
+		CreatePlanActivityRequestCategoryOther,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CreatePlanActivityRequestCategory) MarshalText() ([]byte, error) {
+	switch s {
+	case CreatePlanActivityRequestCategoryTransport:
+		return []byte(s), nil
+	case CreatePlanActivityRequestCategorySightseeing:
+		return []byte(s), nil
+	case CreatePlanActivityRequestCategoryMeal:
+		return []byte(s), nil
+	case CreatePlanActivityRequestCategoryAccommodation:
+		return []byte(s), nil
+	case CreatePlanActivityRequestCategoryActivity:
+		return []byte(s), nil
+	case CreatePlanActivityRequestCategoryShopping:
+		return []byte(s), nil
+	case CreatePlanActivityRequestCategoryOther:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CreatePlanActivityRequestCategory) UnmarshalText(data []byte) error {
+	switch CreatePlanActivityRequestCategory(data) {
+	case CreatePlanActivityRequestCategoryTransport:
+		*s = CreatePlanActivityRequestCategoryTransport
+		return nil
+	case CreatePlanActivityRequestCategorySightseeing:
+		*s = CreatePlanActivityRequestCategorySightseeing
+		return nil
+	case CreatePlanActivityRequestCategoryMeal:
+		*s = CreatePlanActivityRequestCategoryMeal
+		return nil
+	case CreatePlanActivityRequestCategoryAccommodation:
+		*s = CreatePlanActivityRequestCategoryAccommodation
+		return nil
+	case CreatePlanActivityRequestCategoryActivity:
+		*s = CreatePlanActivityRequestCategoryActivity
+		return nil
+	case CreatePlanActivityRequestCategoryShopping:
+		*s = CreatePlanActivityRequestCategoryShopping
+		return nil
+	case CreatePlanActivityRequestCategoryOther:
+		*s = CreatePlanActivityRequestCategoryOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type CreatePlanActivityUnauthorized ErrorResponse
+
+func (*CreatePlanActivityUnauthorized) createPlanActivityRes() {}
+
 type CreatePlanBadRequest ErrorResponse
 
 func (*CreatePlanBadRequest) createPlanRes() {}
@@ -396,6 +598,19 @@ type CreateScheduleItemUnauthorized ErrorResponse
 
 func (*CreateScheduleItemUnauthorized) createScheduleItemRes() {}
 
+// DeletePlanActivityNoContent is response for DeletePlanActivity operation.
+type DeletePlanActivityNoContent struct{}
+
+func (*DeletePlanActivityNoContent) deletePlanActivityRes() {}
+
+type DeletePlanActivityNotFound ErrorResponse
+
+func (*DeletePlanActivityNotFound) deletePlanActivityRes() {}
+
+type DeletePlanActivityUnauthorized ErrorResponse
+
+func (*DeletePlanActivityUnauthorized) deletePlanActivityRes() {}
+
 // DeletePlanNoContent is response for DeletePlan operation.
 type DeletePlanNoContent struct{}
 
@@ -448,10 +663,11 @@ func (s *ErrorResponse) SetMessage(val string) {
 	s.Message = val
 }
 
-func (*ErrorResponse) getMeRes()      {}
-func (*ErrorResponse) getPlanRes()    {}
-func (*ErrorResponse) listGroupsRes() {}
-func (*ErrorResponse) loginRes()      {}
+func (*ErrorResponse) getMeRes()              {}
+func (*ErrorResponse) getPlanRes()            {}
+func (*ErrorResponse) listGroupsRes()         {}
+func (*ErrorResponse) listPlanActivitiesRes() {}
+func (*ErrorResponse) loginRes()              {}
 
 type GetGroupNotFound ErrorResponse
 
@@ -801,6 +1017,52 @@ func (s *LoginRequest) SetEmail(val string) {
 // SetPassword sets the value of Password.
 func (s *LoginRequest) SetPassword(val string) {
 	s.Password = val
+}
+
+// NewOptCreatePlanActivityRequestCategory returns new OptCreatePlanActivityRequestCategory with value set to v.
+func NewOptCreatePlanActivityRequestCategory(v CreatePlanActivityRequestCategory) OptCreatePlanActivityRequestCategory {
+	return OptCreatePlanActivityRequestCategory{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCreatePlanActivityRequestCategory is optional CreatePlanActivityRequestCategory.
+type OptCreatePlanActivityRequestCategory struct {
+	Value CreatePlanActivityRequestCategory
+	Set   bool
+}
+
+// IsSet returns true if OptCreatePlanActivityRequestCategory was set.
+func (o OptCreatePlanActivityRequestCategory) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCreatePlanActivityRequestCategory) Reset() {
+	var v CreatePlanActivityRequestCategory
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCreatePlanActivityRequestCategory) SetTo(v CreatePlanActivityRequestCategory) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCreatePlanActivityRequestCategory) Get() (v CreatePlanActivityRequestCategory, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCreatePlanActivityRequestCategory) Or(d CreatePlanActivityRequestCategory) CreatePlanActivityRequestCategory {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
 }
 
 // NewOptCreatePlanRequestVisibility returns new OptCreatePlanRequestVisibility with value set to v.
@@ -1503,6 +1765,52 @@ func (o OptString) Or(d string) string {
 	return d
 }
 
+// NewOptUpdatePlanActivityRequestCategory returns new OptUpdatePlanActivityRequestCategory with value set to v.
+func NewOptUpdatePlanActivityRequestCategory(v UpdatePlanActivityRequestCategory) OptUpdatePlanActivityRequestCategory {
+	return OptUpdatePlanActivityRequestCategory{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUpdatePlanActivityRequestCategory is optional UpdatePlanActivityRequestCategory.
+type OptUpdatePlanActivityRequestCategory struct {
+	Value UpdatePlanActivityRequestCategory
+	Set   bool
+}
+
+// IsSet returns true if OptUpdatePlanActivityRequestCategory was set.
+func (o OptUpdatePlanActivityRequestCategory) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUpdatePlanActivityRequestCategory) Reset() {
+	var v UpdatePlanActivityRequestCategory
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUpdatePlanActivityRequestCategory) SetTo(v UpdatePlanActivityRequestCategory) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUpdatePlanActivityRequestCategory) Get() (v UpdatePlanActivityRequestCategory, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUpdatePlanActivityRequestCategory) Or(d UpdatePlanActivityRequestCategory) UpdatePlanActivityRequestCategory {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptUpdatePlanRequestVisibility returns new OptUpdatePlanRequestVisibility with value set to v.
 func NewOptUpdatePlanRequestVisibility(v UpdatePlanRequestVisibility) OptUpdatePlanRequestVisibility {
 	return OptUpdatePlanRequestVisibility{
@@ -1730,6 +2038,286 @@ func (s *Plan) SetCreatedAt(val time.Time) {
 func (s *Plan) SetUpdatedAt(val time.Time) {
 	s.UpdatedAt = val
 }
+
+// Ref: #/components/schemas/PlanActivity
+type PlanActivity struct {
+	ID            int64                `json:"id"`
+	PlanID        int64                `json:"plan_id"`
+	Date          time.Time            `json:"date"`
+	StartTime     OptNilString         `json:"start_time"`
+	EndTime       OptNilString         `json:"end_time"`
+	Title         string               `json:"title"`
+	Description   OptNilString         `json:"description"`
+	Location      OptNilString         `json:"location"`
+	Category      PlanActivityCategory `json:"category"`
+	SortOrder     int                  `json:"sort_order"`
+	EstimatedCost OptNilInt            `json:"estimated_cost"`
+	Memo          OptNilString         `json:"memo"`
+	CreatedBy     int64                `json:"created_by"`
+	CreatedAt     time.Time            `json:"created_at"`
+	UpdatedAt     time.Time            `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *PlanActivity) GetID() int64 {
+	return s.ID
+}
+
+// GetPlanID returns the value of PlanID.
+func (s *PlanActivity) GetPlanID() int64 {
+	return s.PlanID
+}
+
+// GetDate returns the value of Date.
+func (s *PlanActivity) GetDate() time.Time {
+	return s.Date
+}
+
+// GetStartTime returns the value of StartTime.
+func (s *PlanActivity) GetStartTime() OptNilString {
+	return s.StartTime
+}
+
+// GetEndTime returns the value of EndTime.
+func (s *PlanActivity) GetEndTime() OptNilString {
+	return s.EndTime
+}
+
+// GetTitle returns the value of Title.
+func (s *PlanActivity) GetTitle() string {
+	return s.Title
+}
+
+// GetDescription returns the value of Description.
+func (s *PlanActivity) GetDescription() OptNilString {
+	return s.Description
+}
+
+// GetLocation returns the value of Location.
+func (s *PlanActivity) GetLocation() OptNilString {
+	return s.Location
+}
+
+// GetCategory returns the value of Category.
+func (s *PlanActivity) GetCategory() PlanActivityCategory {
+	return s.Category
+}
+
+// GetSortOrder returns the value of SortOrder.
+func (s *PlanActivity) GetSortOrder() int {
+	return s.SortOrder
+}
+
+// GetEstimatedCost returns the value of EstimatedCost.
+func (s *PlanActivity) GetEstimatedCost() OptNilInt {
+	return s.EstimatedCost
+}
+
+// GetMemo returns the value of Memo.
+func (s *PlanActivity) GetMemo() OptNilString {
+	return s.Memo
+}
+
+// GetCreatedBy returns the value of CreatedBy.
+func (s *PlanActivity) GetCreatedBy() int64 {
+	return s.CreatedBy
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *PlanActivity) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *PlanActivity) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *PlanActivity) SetID(val int64) {
+	s.ID = val
+}
+
+// SetPlanID sets the value of PlanID.
+func (s *PlanActivity) SetPlanID(val int64) {
+	s.PlanID = val
+}
+
+// SetDate sets the value of Date.
+func (s *PlanActivity) SetDate(val time.Time) {
+	s.Date = val
+}
+
+// SetStartTime sets the value of StartTime.
+func (s *PlanActivity) SetStartTime(val OptNilString) {
+	s.StartTime = val
+}
+
+// SetEndTime sets the value of EndTime.
+func (s *PlanActivity) SetEndTime(val OptNilString) {
+	s.EndTime = val
+}
+
+// SetTitle sets the value of Title.
+func (s *PlanActivity) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetDescription sets the value of Description.
+func (s *PlanActivity) SetDescription(val OptNilString) {
+	s.Description = val
+}
+
+// SetLocation sets the value of Location.
+func (s *PlanActivity) SetLocation(val OptNilString) {
+	s.Location = val
+}
+
+// SetCategory sets the value of Category.
+func (s *PlanActivity) SetCategory(val PlanActivityCategory) {
+	s.Category = val
+}
+
+// SetSortOrder sets the value of SortOrder.
+func (s *PlanActivity) SetSortOrder(val int) {
+	s.SortOrder = val
+}
+
+// SetEstimatedCost sets the value of EstimatedCost.
+func (s *PlanActivity) SetEstimatedCost(val OptNilInt) {
+	s.EstimatedCost = val
+}
+
+// SetMemo sets the value of Memo.
+func (s *PlanActivity) SetMemo(val OptNilString) {
+	s.Memo = val
+}
+
+// SetCreatedBy sets the value of CreatedBy.
+func (s *PlanActivity) SetCreatedBy(val int64) {
+	s.CreatedBy = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *PlanActivity) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *PlanActivity) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+type PlanActivityCategory string
+
+const (
+	PlanActivityCategoryTransport     PlanActivityCategory = "transport"
+	PlanActivityCategorySightseeing   PlanActivityCategory = "sightseeing"
+	PlanActivityCategoryMeal          PlanActivityCategory = "meal"
+	PlanActivityCategoryAccommodation PlanActivityCategory = "accommodation"
+	PlanActivityCategoryActivity      PlanActivityCategory = "activity"
+	PlanActivityCategoryShopping      PlanActivityCategory = "shopping"
+	PlanActivityCategoryOther         PlanActivityCategory = "other"
+)
+
+// AllValues returns all PlanActivityCategory values.
+func (PlanActivityCategory) AllValues() []PlanActivityCategory {
+	return []PlanActivityCategory{
+		PlanActivityCategoryTransport,
+		PlanActivityCategorySightseeing,
+		PlanActivityCategoryMeal,
+		PlanActivityCategoryAccommodation,
+		PlanActivityCategoryActivity,
+		PlanActivityCategoryShopping,
+		PlanActivityCategoryOther,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PlanActivityCategory) MarshalText() ([]byte, error) {
+	switch s {
+	case PlanActivityCategoryTransport:
+		return []byte(s), nil
+	case PlanActivityCategorySightseeing:
+		return []byte(s), nil
+	case PlanActivityCategoryMeal:
+		return []byte(s), nil
+	case PlanActivityCategoryAccommodation:
+		return []byte(s), nil
+	case PlanActivityCategoryActivity:
+		return []byte(s), nil
+	case PlanActivityCategoryShopping:
+		return []byte(s), nil
+	case PlanActivityCategoryOther:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PlanActivityCategory) UnmarshalText(data []byte) error {
+	switch PlanActivityCategory(data) {
+	case PlanActivityCategoryTransport:
+		*s = PlanActivityCategoryTransport
+		return nil
+	case PlanActivityCategorySightseeing:
+		*s = PlanActivityCategorySightseeing
+		return nil
+	case PlanActivityCategoryMeal:
+		*s = PlanActivityCategoryMeal
+		return nil
+	case PlanActivityCategoryAccommodation:
+		*s = PlanActivityCategoryAccommodation
+		return nil
+	case PlanActivityCategoryActivity:
+		*s = PlanActivityCategoryActivity
+		return nil
+	case PlanActivityCategoryShopping:
+		*s = PlanActivityCategoryShopping
+		return nil
+	case PlanActivityCategoryOther:
+		*s = PlanActivityCategoryOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/PlanActivityListResponse
+type PlanActivityListResponse struct {
+	Activities []PlanActivity `json:"activities"`
+}
+
+// GetActivities returns the value of Activities.
+func (s *PlanActivityListResponse) GetActivities() []PlanActivity {
+	return s.Activities
+}
+
+// SetActivities sets the value of Activities.
+func (s *PlanActivityListResponse) SetActivities(val []PlanActivity) {
+	s.Activities = val
+}
+
+func (*PlanActivityListResponse) listPlanActivitiesRes() {}
+
+// Ref: #/components/schemas/PlanActivityResponse
+type PlanActivityResponse struct {
+	Activity PlanActivity `json:"activity"`
+}
+
+// GetActivity returns the value of Activity.
+func (s *PlanActivityResponse) GetActivity() PlanActivity {
+	return s.Activity
+}
+
+// SetActivity sets the value of Activity.
+func (s *PlanActivityResponse) SetActivity(val PlanActivity) {
+	s.Activity = val
+}
+
+func (*PlanActivityResponse) createPlanActivityRes() {}
+func (*PlanActivityResponse) updatePlanActivityRes() {}
 
 // Ref: #/components/schemas/PlanListResponse
 type PlanListResponse struct {
@@ -2115,6 +2703,208 @@ func (s *ScheduleItemType) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+type UpdatePlanActivityBadRequest ErrorResponse
+
+func (*UpdatePlanActivityBadRequest) updatePlanActivityRes() {}
+
+type UpdatePlanActivityNotFound ErrorResponse
+
+func (*UpdatePlanActivityNotFound) updatePlanActivityRes() {}
+
+// Ref: #/components/schemas/UpdatePlanActivityRequest
+type UpdatePlanActivityRequest struct {
+	Date          OptDate                              `json:"date"`
+	StartTime     OptString                            `json:"start_time"`
+	EndTime       OptString                            `json:"end_time"`
+	Title         OptString                            `json:"title"`
+	Description   OptString                            `json:"description"`
+	Location      OptString                            `json:"location"`
+	Category      OptUpdatePlanActivityRequestCategory `json:"category"`
+	SortOrder     OptInt                               `json:"sort_order"`
+	EstimatedCost OptInt                               `json:"estimated_cost"`
+	Memo          OptString                            `json:"memo"`
+}
+
+// GetDate returns the value of Date.
+func (s *UpdatePlanActivityRequest) GetDate() OptDate {
+	return s.Date
+}
+
+// GetStartTime returns the value of StartTime.
+func (s *UpdatePlanActivityRequest) GetStartTime() OptString {
+	return s.StartTime
+}
+
+// GetEndTime returns the value of EndTime.
+func (s *UpdatePlanActivityRequest) GetEndTime() OptString {
+	return s.EndTime
+}
+
+// GetTitle returns the value of Title.
+func (s *UpdatePlanActivityRequest) GetTitle() OptString {
+	return s.Title
+}
+
+// GetDescription returns the value of Description.
+func (s *UpdatePlanActivityRequest) GetDescription() OptString {
+	return s.Description
+}
+
+// GetLocation returns the value of Location.
+func (s *UpdatePlanActivityRequest) GetLocation() OptString {
+	return s.Location
+}
+
+// GetCategory returns the value of Category.
+func (s *UpdatePlanActivityRequest) GetCategory() OptUpdatePlanActivityRequestCategory {
+	return s.Category
+}
+
+// GetSortOrder returns the value of SortOrder.
+func (s *UpdatePlanActivityRequest) GetSortOrder() OptInt {
+	return s.SortOrder
+}
+
+// GetEstimatedCost returns the value of EstimatedCost.
+func (s *UpdatePlanActivityRequest) GetEstimatedCost() OptInt {
+	return s.EstimatedCost
+}
+
+// GetMemo returns the value of Memo.
+func (s *UpdatePlanActivityRequest) GetMemo() OptString {
+	return s.Memo
+}
+
+// SetDate sets the value of Date.
+func (s *UpdatePlanActivityRequest) SetDate(val OptDate) {
+	s.Date = val
+}
+
+// SetStartTime sets the value of StartTime.
+func (s *UpdatePlanActivityRequest) SetStartTime(val OptString) {
+	s.StartTime = val
+}
+
+// SetEndTime sets the value of EndTime.
+func (s *UpdatePlanActivityRequest) SetEndTime(val OptString) {
+	s.EndTime = val
+}
+
+// SetTitle sets the value of Title.
+func (s *UpdatePlanActivityRequest) SetTitle(val OptString) {
+	s.Title = val
+}
+
+// SetDescription sets the value of Description.
+func (s *UpdatePlanActivityRequest) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// SetLocation sets the value of Location.
+func (s *UpdatePlanActivityRequest) SetLocation(val OptString) {
+	s.Location = val
+}
+
+// SetCategory sets the value of Category.
+func (s *UpdatePlanActivityRequest) SetCategory(val OptUpdatePlanActivityRequestCategory) {
+	s.Category = val
+}
+
+// SetSortOrder sets the value of SortOrder.
+func (s *UpdatePlanActivityRequest) SetSortOrder(val OptInt) {
+	s.SortOrder = val
+}
+
+// SetEstimatedCost sets the value of EstimatedCost.
+func (s *UpdatePlanActivityRequest) SetEstimatedCost(val OptInt) {
+	s.EstimatedCost = val
+}
+
+// SetMemo sets the value of Memo.
+func (s *UpdatePlanActivityRequest) SetMemo(val OptString) {
+	s.Memo = val
+}
+
+type UpdatePlanActivityRequestCategory string
+
+const (
+	UpdatePlanActivityRequestCategoryTransport     UpdatePlanActivityRequestCategory = "transport"
+	UpdatePlanActivityRequestCategorySightseeing   UpdatePlanActivityRequestCategory = "sightseeing"
+	UpdatePlanActivityRequestCategoryMeal          UpdatePlanActivityRequestCategory = "meal"
+	UpdatePlanActivityRequestCategoryAccommodation UpdatePlanActivityRequestCategory = "accommodation"
+	UpdatePlanActivityRequestCategoryActivity      UpdatePlanActivityRequestCategory = "activity"
+	UpdatePlanActivityRequestCategoryShopping      UpdatePlanActivityRequestCategory = "shopping"
+	UpdatePlanActivityRequestCategoryOther         UpdatePlanActivityRequestCategory = "other"
+)
+
+// AllValues returns all UpdatePlanActivityRequestCategory values.
+func (UpdatePlanActivityRequestCategory) AllValues() []UpdatePlanActivityRequestCategory {
+	return []UpdatePlanActivityRequestCategory{
+		UpdatePlanActivityRequestCategoryTransport,
+		UpdatePlanActivityRequestCategorySightseeing,
+		UpdatePlanActivityRequestCategoryMeal,
+		UpdatePlanActivityRequestCategoryAccommodation,
+		UpdatePlanActivityRequestCategoryActivity,
+		UpdatePlanActivityRequestCategoryShopping,
+		UpdatePlanActivityRequestCategoryOther,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UpdatePlanActivityRequestCategory) MarshalText() ([]byte, error) {
+	switch s {
+	case UpdatePlanActivityRequestCategoryTransport:
+		return []byte(s), nil
+	case UpdatePlanActivityRequestCategorySightseeing:
+		return []byte(s), nil
+	case UpdatePlanActivityRequestCategoryMeal:
+		return []byte(s), nil
+	case UpdatePlanActivityRequestCategoryAccommodation:
+		return []byte(s), nil
+	case UpdatePlanActivityRequestCategoryActivity:
+		return []byte(s), nil
+	case UpdatePlanActivityRequestCategoryShopping:
+		return []byte(s), nil
+	case UpdatePlanActivityRequestCategoryOther:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UpdatePlanActivityRequestCategory) UnmarshalText(data []byte) error {
+	switch UpdatePlanActivityRequestCategory(data) {
+	case UpdatePlanActivityRequestCategoryTransport:
+		*s = UpdatePlanActivityRequestCategoryTransport
+		return nil
+	case UpdatePlanActivityRequestCategorySightseeing:
+		*s = UpdatePlanActivityRequestCategorySightseeing
+		return nil
+	case UpdatePlanActivityRequestCategoryMeal:
+		*s = UpdatePlanActivityRequestCategoryMeal
+		return nil
+	case UpdatePlanActivityRequestCategoryAccommodation:
+		*s = UpdatePlanActivityRequestCategoryAccommodation
+		return nil
+	case UpdatePlanActivityRequestCategoryActivity:
+		*s = UpdatePlanActivityRequestCategoryActivity
+		return nil
+	case UpdatePlanActivityRequestCategoryShopping:
+		*s = UpdatePlanActivityRequestCategoryShopping
+		return nil
+	case UpdatePlanActivityRequestCategoryOther:
+		*s = UpdatePlanActivityRequestCategoryOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type UpdatePlanActivityUnauthorized ErrorResponse
+
+func (*UpdatePlanActivityUnauthorized) updatePlanActivityRes() {}
 
 type UpdatePlanBadRequest ErrorResponse
 

@@ -55,6 +55,30 @@ CREATE TABLE `group_members` (
   CONSTRAINT `fk_group_members_user`  FOREIGN KEY (`user_id`)  REFERENCES `users` (`id`)       ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `plan_activities` (
+  `id`             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `plan_id`        BIGINT UNSIGNED NOT NULL,
+  `date`           DATE            NOT NULL,
+  `start_time`     TIME,
+  `end_time`       TIME,
+  `title`          VARCHAR(255)    NOT NULL,
+  `description`    TEXT,
+  `location`       VARCHAR(255),
+  `category`       ENUM('transport','sightseeing','meal','accommodation','activity','shopping','other') NOT NULL DEFAULT 'activity',
+  `sort_order`     INT             NOT NULL DEFAULT 0,
+  `estimated_cost` INT,
+  `memo`           TEXT,
+  `created_by`     BIGINT UNSIGNED NOT NULL,
+  `created_at`     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_plan_activities_plan_id` (`plan_id`),
+  KEY `idx_plan_activities_date` (`date`),
+  KEY `idx_plan_activities_sort` (`plan_id`, `date`, `sort_order`),
+  CONSTRAINT `fk_plan_activities_plan` FOREIGN KEY (`plan_id`) REFERENCES `plans` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_plan_activities_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `schedule_items` (
   `id`          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `group_id`    BIGINT UNSIGNED NOT NULL,

@@ -53,6 +53,53 @@ func (ns NullGroupMembersRole) Value() (driver.Value, error) {
 	return string(ns.GroupMembersRole), nil
 }
 
+type PlanActivitiesCategory string
+
+const (
+	PlanActivitiesCategoryTransport     PlanActivitiesCategory = "transport"
+	PlanActivitiesCategorySightseeing   PlanActivitiesCategory = "sightseeing"
+	PlanActivitiesCategoryMeal          PlanActivitiesCategory = "meal"
+	PlanActivitiesCategoryAccommodation PlanActivitiesCategory = "accommodation"
+	PlanActivitiesCategoryActivity      PlanActivitiesCategory = "activity"
+	PlanActivitiesCategoryShopping      PlanActivitiesCategory = "shopping"
+	PlanActivitiesCategoryOther         PlanActivitiesCategory = "other"
+)
+
+func (e *PlanActivitiesCategory) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = PlanActivitiesCategory(s)
+	case string:
+		*e = PlanActivitiesCategory(s)
+	default:
+		return fmt.Errorf("unsupported scan type for PlanActivitiesCategory: %T", src)
+	}
+	return nil
+}
+
+type NullPlanActivitiesCategory struct {
+	PlanActivitiesCategory PlanActivitiesCategory `json:"plan_activities_category"`
+	Valid                  bool                   `json:"valid"` // Valid is true if PlanActivitiesCategory is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullPlanActivitiesCategory) Scan(value interface{}) error {
+	if value == nil {
+		ns.PlanActivitiesCategory, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.PlanActivitiesCategory.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullPlanActivitiesCategory) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.PlanActivitiesCategory), nil
+}
+
 type PlansVisibility string
 
 const (
@@ -160,6 +207,24 @@ type Plan struct {
 	OwnerID     uint64          `db:"owner_id" json:"owner_id"`
 	CreatedAt   time.Time       `db:"created_at" json:"created_at"`
 	UpdatedAt   time.Time       `db:"updated_at" json:"updated_at"`
+}
+
+type PlanActivity struct {
+	ID            uint64                 `db:"id" json:"id"`
+	PlanID        uint64                 `db:"plan_id" json:"plan_id"`
+	Date          time.Time              `db:"date" json:"date"`
+	StartTime     sql.NullString         `db:"start_time" json:"start_time"`
+	EndTime       sql.NullString         `db:"end_time" json:"end_time"`
+	Title         string                 `db:"title" json:"title"`
+	Description   sql.NullString         `db:"description" json:"description"`
+	Location      sql.NullString         `db:"location" json:"location"`
+	Category      PlanActivitiesCategory `db:"category" json:"category"`
+	SortOrder     int32                  `db:"sort_order" json:"sort_order"`
+	EstimatedCost sql.NullInt32          `db:"estimated_cost" json:"estimated_cost"`
+	Memo          sql.NullString         `db:"memo" json:"memo"`
+	CreatedBy     uint64                 `db:"created_by" json:"created_by"`
+	CreatedAt     time.Time              `db:"created_at" json:"created_at"`
+	UpdatedAt     time.Time              `db:"updated_at" json:"updated_at"`
 }
 
 type ScheduleItem struct {

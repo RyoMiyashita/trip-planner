@@ -38,6 +38,31 @@ export interface Group {
   created_at: string;
 }
 
+export interface PlanActivity {
+  id: number;
+  plan_id: number;
+  date: string;
+  start_time?: string;
+  end_time?: string;
+  title: string;
+  description?: string;
+  location?: string;
+  category:
+    | "transport"
+    | "sightseeing"
+    | "meal"
+    | "accommodation"
+    | "activity"
+    | "shopping"
+    | "other";
+  sort_order: number;
+  estimated_cost?: number;
+  memo?: string;
+  created_by: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface ScheduleItem {
   id: number;
   group_id: number;

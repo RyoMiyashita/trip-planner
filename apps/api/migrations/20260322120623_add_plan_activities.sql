@@ -1,0 +1,25 @@
+-- Create "plan_activities" table
+CREATE TABLE `plan_activities` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `plan_id` bigint unsigned NOT NULL,
+  `date` date NOT NULL,
+  `start_time` time NULL,
+  `end_time` time NULL,
+  `title` varchar(255) NOT NULL,
+  `description` text NULL,
+  `location` varchar(255) NULL,
+  `category` enum('transport','sightseeing','meal','accommodation','activity','shopping','other') NOT NULL DEFAULT "activity",
+  `sort_order` int NOT NULL DEFAULT 0,
+  `estimated_cost` int NULL,
+  `memo` text NULL,
+  `created_by` bigint unsigned NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  INDEX `fk_plan_activities_creator` (`created_by`),
+  INDEX `idx_plan_activities_date` (`date`),
+  INDEX `idx_plan_activities_plan_id` (`plan_id`),
+  INDEX `idx_plan_activities_sort` (`plan_id`, `date`, `sort_order`),
+  CONSTRAINT `fk_plan_activities_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE,
+  CONSTRAINT `fk_plan_activities_plan` FOREIGN KEY (`plan_id`) REFERENCES `plans` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+) CHARSET utf8mb4 COLLATE utf8mb4_unicode_ci;

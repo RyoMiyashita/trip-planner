@@ -15,12 +15,15 @@ type Querier interface {
 	CountPublicPlans(ctx context.Context) (int64, error)
 	CreateGroup(ctx context.Context, arg CreateGroupParams) (sql.Result, error)
 	CreatePlan(ctx context.Context, arg CreatePlanParams) (sql.Result, error)
+	CreatePlanActivity(ctx context.Context, arg CreatePlanActivityParams) (sql.Result, error)
 	CreateScheduleItem(ctx context.Context, arg CreateScheduleItemParams) (sql.Result, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (sql.Result, error)
 	DeletePlan(ctx context.Context, id uint64) error
+	DeletePlanActivity(ctx context.Context, id uint64) error
 	DeleteScheduleItem(ctx context.Context, id uint64) error
 	GetGroupByID(ctx context.Context, id uint64) (TripGroup, error)
 	GetGroupMember(ctx context.Context, arg GetGroupMemberParams) (GroupMember, error)
+	GetPlanActivityByID(ctx context.Context, id uint64) (PlanActivity, error)
 	GetPlanByID(ctx context.Context, id uint64) (Plan, error)
 	GetScheduleItemByID(ctx context.Context, id uint64) (ScheduleItem, error)
 	GetUserByEmail(ctx context.Context, email string) (User, error)
@@ -28,12 +31,15 @@ type Querier interface {
 	IsGroupMember(ctx context.Context, arg IsGroupMemberParams) (int64, error)
 	ListGroupMembers(ctx context.Context, groupID uint64) ([]GroupMember, error)
 	ListGroupsByMemberUserID(ctx context.Context, userID uint64) ([]TripGroup, error)
+	ListPlanActivitiesByPlanID(ctx context.Context, planID uint64) ([]PlanActivity, error)
+	ListPlanActivitiesByPlanIDAndDate(ctx context.Context, arg ListPlanActivitiesByPlanIDAndDateParams) ([]PlanActivity, error)
 	ListPlansByOwner(ctx context.Context, arg ListPlansByOwnerParams) ([]Plan, error)
 	ListPublicPlans(ctx context.Context, arg ListPublicPlansParams) ([]Plan, error)
 	ListScheduleItemsByGroupID(ctx context.Context, groupID uint64) ([]ScheduleItem, error)
 	ListUsersByIDs(ctx context.Context, ids []uint64) ([]User, error)
 	RemoveGroupMember(ctx context.Context, arg RemoveGroupMemberParams) error
 	UpdatePlan(ctx context.Context, arg UpdatePlanParams) error
+	UpdatePlanActivity(ctx context.Context, arg UpdatePlanActivityParams) error
 	UpdateScheduleItem(ctx context.Context, arg UpdateScheduleItemParams) error
 }
 

@@ -9,12 +9,20 @@ type CreateGroupRes interface {
 	createGroupRes()
 }
 
+type CreatePlanActivityRes interface {
+	createPlanActivityRes()
+}
+
 type CreatePlanRes interface {
 	createPlanRes()
 }
 
 type CreateScheduleItemRes interface {
 	createScheduleItemRes()
+}
+
+type DeletePlanActivityRes interface {
+	deletePlanActivityRes()
 }
 
 type DeletePlanRes interface {
@@ -45,6 +53,10 @@ type ListGroupsRes interface {
 	listGroupsRes()
 }
 
+type ListPlanActivitiesRes interface {
+	listPlanActivitiesRes()
+}
+
 type ListScheduleItemsRes interface {
 	listScheduleItemsRes()
 }
@@ -59,6 +71,10 @@ type RegisterRes interface {
 
 type RemoveMemberRes interface {
 	removeMemberRes()
+}
+
+type UpdatePlanActivityRes interface {
+	updatePlanActivityRes()
 }
 
 type UpdatePlanRes interface {

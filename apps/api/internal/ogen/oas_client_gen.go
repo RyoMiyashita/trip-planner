@@ -46,6 +46,12 @@ type Invoker interface {
 	//
 	// POST /api/v1/plans
 	CreatePlan(ctx context.Context, request *CreatePlanRequest) (CreatePlanRes, error)
+	// CreatePlanActivity invokes createPlanActivity operation.
+	//
+	// Create an activity for a plan.
+	//
+	// POST /api/v1/plans/{planId}/activities
+	CreatePlanActivity(ctx context.Context, request *CreatePlanActivityRequest, params CreatePlanActivityParams) (CreatePlanActivityRes, error)
 	// CreateScheduleItem invokes createScheduleItem operation.
 	//
 	// Create a schedule item.
@@ -58,6 +64,12 @@ type Invoker interface {
 	//
 	// DELETE /api/v1/plans/{planId}
 	DeletePlan(ctx context.Context, params DeletePlanParams) (DeletePlanRes, error)
+	// DeletePlanActivity invokes deletePlanActivity operation.
+	//
+	// Delete a plan activity.
+	//
+	// DELETE /api/v1/plans/{planId}/activities/{activityId}
+	DeletePlanActivity(ctx context.Context, params DeletePlanActivityParams) (DeletePlanActivityRes, error)
 	// DeleteScheduleItem invokes deleteScheduleItem operation.
 	//
 	// Delete a schedule item.
@@ -94,6 +106,12 @@ type Invoker interface {
 	//
 	// GET /api/v1/groups
 	ListGroups(ctx context.Context) (ListGroupsRes, error)
+	// ListPlanActivities invokes listPlanActivities operation.
+	//
+	// List activities for a plan.
+	//
+	// GET /api/v1/plans/{planId}/activities
+	ListPlanActivities(ctx context.Context, params ListPlanActivitiesParams) (ListPlanActivitiesRes, error)
 	// ListPlans invokes listPlans operation.
 	//
 	// List plans.
@@ -130,6 +148,12 @@ type Invoker interface {
 	//
 	// PUT /api/v1/plans/{planId}
 	UpdatePlan(ctx context.Context, request *UpdatePlanRequest, params UpdatePlanParams) (UpdatePlanRes, error)
+	// UpdatePlanActivity invokes updatePlanActivity operation.
+	//
+	// Update a plan activity.
+	//
+	// PUT /api/v1/plans/{planId}/activities/{activityId}
+	UpdatePlanActivity(ctx context.Context, request *UpdatePlanActivityRequest, params UpdatePlanActivityParams) (UpdatePlanActivityRes, error)
 	// UpdateScheduleItem invokes updateScheduleItem operation.
 	//
 	// Update a schedule item.
@@ -525,6 +549,135 @@ func (c *Client) sendCreatePlan(ctx context.Context, request *CreatePlanRequest)
 	return result, nil
 }
 
+// CreatePlanActivity invokes createPlanActivity operation.
+//
+// Create an activity for a plan.
+//
+// POST /api/v1/plans/{planId}/activities
+func (c *Client) CreatePlanActivity(ctx context.Context, request *CreatePlanActivityRequest, params CreatePlanActivityParams) (CreatePlanActivityRes, error) {
+	res, err := c.sendCreatePlanActivity(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendCreatePlanActivity(ctx context.Context, request *CreatePlanActivityRequest, params CreatePlanActivityParams) (res CreatePlanActivityRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("createPlanActivity"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/plans/{planId}/activities"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CreatePlanActivityOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/plans/"
+	{
+		// Encode "planId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "planId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.Int64ToString(params.PlanId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/activities"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCreatePlanActivityRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, CreatePlanActivityOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer body.Close()
+
+	stage = "DecodeResponse"
+	result, err := decodeCreatePlanActivityResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // CreateScheduleItem invokes createScheduleItem operation.
 //
 // Create a schedule item.
@@ -772,6 +925,150 @@ func (c *Client) sendDeletePlan(ctx context.Context, params DeletePlanParams) (r
 
 	stage = "DecodeResponse"
 	result, err := decodeDeletePlanResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeletePlanActivity invokes deletePlanActivity operation.
+//
+// Delete a plan activity.
+//
+// DELETE /api/v1/plans/{planId}/activities/{activityId}
+func (c *Client) DeletePlanActivity(ctx context.Context, params DeletePlanActivityParams) (DeletePlanActivityRes, error) {
+	res, err := c.sendDeletePlanActivity(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendDeletePlanActivity(ctx context.Context, params DeletePlanActivityParams) (res DeletePlanActivityRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("deletePlanActivity"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v1/plans/{planId}/activities/{activityId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeletePlanActivityOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v1/plans/"
+	{
+		// Encode "planId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "planId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.Int64ToString(params.PlanId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/activities/"
+	{
+		// Encode "activityId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "activityId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.Int64ToString(params.ActivityId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, DeletePlanActivityOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer body.Close()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeletePlanActivityResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -1483,6 +1780,120 @@ func (c *Client) sendListGroups(ctx context.Context) (res ListGroupsRes, err err
 	return result, nil
 }
 
+// ListPlanActivities invokes listPlanActivities operation.
+//
+// List activities for a plan.
+//
+// GET /api/v1/plans/{planId}/activities
+func (c *Client) ListPlanActivities(ctx context.Context, params ListPlanActivitiesParams) (ListPlanActivitiesRes, error) {
+	res, err := c.sendListPlanActivities(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListPlanActivities(ctx context.Context, params ListPlanActivitiesParams) (res ListPlanActivitiesRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("listPlanActivities"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/plans/{planId}/activities"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListPlanActivitiesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/plans/"
+	{
+		// Encode "planId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "planId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.Int64ToString(params.PlanId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/activities"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "date" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "date",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Date.Get(); ok {
+				return e.EncodeValue(conv.DateToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer body.Close()
+
+	stage = "DecodeResponse"
+	result, err := decodeListPlanActivitiesResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // ListPlans invokes listPlans operation.
 //
 // List plans.
@@ -2157,6 +2568,153 @@ func (c *Client) sendUpdatePlan(ctx context.Context, request *UpdatePlanRequest,
 
 	stage = "DecodeResponse"
 	result, err := decodeUpdatePlanResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UpdatePlanActivity invokes updatePlanActivity operation.
+//
+// Update a plan activity.
+//
+// PUT /api/v1/plans/{planId}/activities/{activityId}
+func (c *Client) UpdatePlanActivity(ctx context.Context, request *UpdatePlanActivityRequest, params UpdatePlanActivityParams) (UpdatePlanActivityRes, error) {
+	res, err := c.sendUpdatePlanActivity(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUpdatePlanActivity(ctx context.Context, request *UpdatePlanActivityRequest, params UpdatePlanActivityParams) (res UpdatePlanActivityRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("updatePlanActivity"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/api/v1/plans/{planId}/activities/{activityId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdatePlanActivityOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v1/plans/"
+	{
+		// Encode "planId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "planId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.Int64ToString(params.PlanId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/activities/"
+	{
+		// Encode "activityId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "activityId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.Int64ToString(params.ActivityId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUpdatePlanActivityRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, UpdatePlanActivityOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer body.Close()
+
+	stage = "DecodeResponse"
+	result, err := decodeUpdatePlanActivityResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

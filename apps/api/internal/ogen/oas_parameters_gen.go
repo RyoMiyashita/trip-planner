@@ -5,6 +5,7 @@ package ogen
 import (
 	"net/http"
 	"net/url"
+	"time"
 
 	"github.com/go-faster/errors"
 	"github.com/ogen-go/ogen/conv"
@@ -31,6 +32,71 @@ func unpackClonePlanParams(packed middleware.Parameters) (params ClonePlanParams
 }
 
 func decodeClonePlanParams(args [1]string, argsEscaped bool, r *http.Request) (params ClonePlanParams, _ error) {
+	// Decode path: planId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "planId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToInt64(val)
+				if err != nil {
+					return err
+				}
+
+				params.PlanId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "planId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// CreatePlanActivityParams is parameters of createPlanActivity operation.
+type CreatePlanActivityParams struct {
+	PlanId int64
+}
+
+func unpackCreatePlanActivityParams(packed middleware.Parameters) (params CreatePlanActivityParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "planId",
+			In:   "path",
+		}
+		params.PlanId = packed[key].(int64)
+	}
+	return params
+}
+
+func decodeCreatePlanActivityParams(args [1]string, argsEscaped bool, r *http.Request) (params CreatePlanActivityParams, _ error) {
 	// Decode path: planId.
 	if err := func() error {
 		param := args[0]
@@ -202,6 +268,124 @@ func decodeDeletePlanParams(args [1]string, argsEscaped bool, r *http.Request) (
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "planId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// DeletePlanActivityParams is parameters of deletePlanActivity operation.
+type DeletePlanActivityParams struct {
+	PlanId     int64
+	ActivityId int64
+}
+
+func unpackDeletePlanActivityParams(packed middleware.Parameters) (params DeletePlanActivityParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "planId",
+			In:   "path",
+		}
+		params.PlanId = packed[key].(int64)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "activityId",
+			In:   "path",
+		}
+		params.ActivityId = packed[key].(int64)
+	}
+	return params
+}
+
+func decodeDeletePlanActivityParams(args [2]string, argsEscaped bool, r *http.Request) (params DeletePlanActivityParams, _ error) {
+	// Decode path: planId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "planId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToInt64(val)
+				if err != nil {
+					return err
+				}
+
+				params.PlanId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "planId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: activityId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "activityId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToInt64(val)
+				if err != nil {
+					return err
+				}
+
+				params.ActivityId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "activityId",
 			In:   "path",
 			Err:  err,
 		}
@@ -516,6 +700,123 @@ func decodeInviteMemberParams(args [1]string, argsEscaped bool, r *http.Request)
 		return params, &ogenerrors.DecodeParamError{
 			Name: "groupId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListPlanActivitiesParams is parameters of listPlanActivities operation.
+type ListPlanActivitiesParams struct {
+	PlanId int64
+	Date   OptDate `json:",omitempty,omitzero"`
+}
+
+func unpackListPlanActivitiesParams(packed middleware.Parameters) (params ListPlanActivitiesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "planId",
+			In:   "path",
+		}
+		params.PlanId = packed[key].(int64)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "date",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Date = v.(OptDate)
+		}
+	}
+	return params
+}
+
+func decodeListPlanActivitiesParams(args [1]string, argsEscaped bool, r *http.Request) (params ListPlanActivitiesParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: planId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "planId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToInt64(val)
+				if err != nil {
+					return err
+				}
+
+				params.PlanId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "planId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: date.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "date",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotDateVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotDateVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Date.SetTo(paramsDotDateVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "date",
+			In:   "query",
 			Err:  err,
 		}
 	}
@@ -954,6 +1255,124 @@ func decodeUpdatePlanParams(args [1]string, argsEscaped bool, r *http.Request) (
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "planId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// UpdatePlanActivityParams is parameters of updatePlanActivity operation.
+type UpdatePlanActivityParams struct {
+	PlanId     int64
+	ActivityId int64
+}
+
+func unpackUpdatePlanActivityParams(packed middleware.Parameters) (params UpdatePlanActivityParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "planId",
+			In:   "path",
+		}
+		params.PlanId = packed[key].(int64)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "activityId",
+			In:   "path",
+		}
+		params.ActivityId = packed[key].(int64)
+	}
+	return params
+}
+
+func decodeUpdatePlanActivityParams(args [2]string, argsEscaped bool, r *http.Request) (params UpdatePlanActivityParams, _ error) {
+	// Decode path: planId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "planId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToInt64(val)
+				if err != nil {
+					return err
+				}
+
+				params.PlanId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "planId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: activityId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "activityId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToInt64(val)
+				if err != nil {
+					return err
+				}
+
+				params.ActivityId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "activityId",
 			In:   "path",
 			Err:  err,
 		}

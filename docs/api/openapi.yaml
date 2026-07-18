@@ -415,6 +415,140 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  # ── Plan Activities ───────────────────────────────────
+  /api/v1/plans/{planId}/activities:
+    get:
+      operationId: listPlanActivities
+      tags: [PlanActivities]
+      summary: List activities for a plan
+      parameters:
+        - $ref: "#/components/parameters/PlanId"
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: List of activities
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlanActivityListResponse"
+        "404":
+          description: Plan not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    post:
+      operationId: createPlanActivity
+      tags: [PlanActivities]
+      summary: Create an activity for a plan
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PlanId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePlanActivityRequest"
+      responses:
+        "201":
+          description: Activity created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlanActivityResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Plan not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/plans/{planId}/activities/{activityId}:
+    put:
+      operationId: updatePlanActivity
+      tags: [PlanActivities]
+      summary: Update a plan activity
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PlanId"
+        - $ref: "#/components/parameters/ActivityId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePlanActivityRequest"
+      responses:
+        "200":
+          description: Activity updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlanActivityResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Activity not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    delete:
+      operationId: deletePlanActivity
+      tags: [PlanActivities]
+      summary: Delete a plan activity
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PlanId"
+        - $ref: "#/components/parameters/ActivityId"
+      responses:
+        "204":
+          description: Activity deleted
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Activity not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   # ── Schedule ──────────────────────────────────────────
   /api/v1/groups/{groupId}/schedule:
     get:
@@ -578,6 +712,14 @@ components:
 
     UserId:
       name: userId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+    ActivityId:
+      name: activityId
       in: path
       required: true
       schema:
@@ -839,6 +981,124 @@ components:
       properties:
         member:
           $ref: "#/components/schemas/GroupMember"
+
+    # ── Plan Activity ────────────────────────────────
+    PlanActivity:
+      type: object
+      required: [id, plan_id, date, title, category, sort_order, created_by, created_at, updated_at]
+      properties:
+        id:
+          type: integer
+          format: int64
+        plan_id:
+          type: integer
+          format: int64
+        date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          nullable: true
+        end_time:
+          type: string
+          nullable: true
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        location:
+          type: string
+          nullable: true
+        category:
+          type: string
+          enum: [transport, sightseeing, meal, accommodation, activity, shopping, other]
+        sort_order:
+          type: integer
+        estimated_cost:
+          type: integer
+          nullable: true
+        memo:
+          type: string
+          nullable: true
+        created_by:
+          type: integer
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    PlanActivityResponse:
+      type: object
+      required: [activity]
+      properties:
+        activity:
+          $ref: "#/components/schemas/PlanActivity"
+
+    PlanActivityListResponse:
+      type: object
+      required: [activities]
+      properties:
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlanActivity"
+
+    CreatePlanActivityRequest:
+      type: object
+      required: [date, title]
+      properties:
+        date:
+          type: string
+          format: date
+        start_time:
+          type: string
+        end_time:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        location:
+          type: string
+        category:
+          type: string
+          enum: [transport, sightseeing, meal, accommodation, activity, shopping, other]
+        sort_order:
+          type: integer
+        estimated_cost:
+          type: integer
+        memo:
+          type: string
+
+    UpdatePlanActivityRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        start_time:
+          type: string
+        end_time:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        location:
+          type: string
+        category:
+          type: string
+          enum: [transport, sightseeing, meal, accommodation, activity, shopping, other]
+        sort_order:
+          type: integer
+        estimated_cost:
+          type: integer
+        memo:
+          type: string
 
     # ── Schedule ──────────────────────────────────────
     ScheduleItem:

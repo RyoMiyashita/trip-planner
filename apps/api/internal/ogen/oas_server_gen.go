@@ -26,6 +26,12 @@ type Handler interface {
 	//
 	// POST /api/v1/plans
 	CreatePlan(ctx context.Context, req *CreatePlanRequest) (CreatePlanRes, error)
+	// CreatePlanActivity implements createPlanActivity operation.
+	//
+	// Create an activity for a plan.
+	//
+	// POST /api/v1/plans/{planId}/activities
+	CreatePlanActivity(ctx context.Context, req *CreatePlanActivityRequest, params CreatePlanActivityParams) (CreatePlanActivityRes, error)
 	// CreateScheduleItem implements createScheduleItem operation.
 	//
 	// Create a schedule item.
@@ -38,6 +44,12 @@ type Handler interface {
 	//
 	// DELETE /api/v1/plans/{planId}
 	DeletePlan(ctx context.Context, params DeletePlanParams) (DeletePlanRes, error)
+	// DeletePlanActivity implements deletePlanActivity operation.
+	//
+	// Delete a plan activity.
+	//
+	// DELETE /api/v1/plans/{planId}/activities/{activityId}
+	DeletePlanActivity(ctx context.Context, params DeletePlanActivityParams) (DeletePlanActivityRes, error)
 	// DeleteScheduleItem implements deleteScheduleItem operation.
 	//
 	// Delete a schedule item.
@@ -74,6 +86,12 @@ type Handler interface {
 	//
 	// GET /api/v1/groups
 	ListGroups(ctx context.Context) (ListGroupsRes, error)
+	// ListPlanActivities implements listPlanActivities operation.
+	//
+	// List activities for a plan.
+	//
+	// GET /api/v1/plans/{planId}/activities
+	ListPlanActivities(ctx context.Context, params ListPlanActivitiesParams) (ListPlanActivitiesRes, error)
 	// ListPlans implements listPlans operation.
 	//
 	// List plans.
@@ -110,6 +128,12 @@ type Handler interface {
 	//
 	// PUT /api/v1/plans/{planId}
 	UpdatePlan(ctx context.Context, req *UpdatePlanRequest, params UpdatePlanParams) (UpdatePlanRes, error)
+	// UpdatePlanActivity implements updatePlanActivity operation.
+	//
+	// Update a plan activity.
+	//
+	// PUT /api/v1/plans/{planId}/activities/{activityId}
+	UpdatePlanActivity(ctx context.Context, req *UpdatePlanActivityRequest, params UpdatePlanActivityParams) (UpdatePlanActivityRes, error)
 	// UpdateScheduleItem implements updateScheduleItem operation.
 	//
 	// Update a schedule item.

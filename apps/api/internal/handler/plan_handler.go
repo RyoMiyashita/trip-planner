@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"errors"
+	"log/slog"
 
 	"github.com/miyazi/trip-planner/apps/api/internal/domain"
 	"github.com/miyazi/trip-planner/apps/api/internal/middleware"
@@ -40,6 +41,7 @@ func (h *Handler) CreatePlan(ctx context.Context, req *ogen.CreatePlanRequest) (
 
 	plan, err := h.planUsecase.Create(ctx, userID, input)
 	if err != nil {
+		slog.ErrorContext(ctx, "createPlan failed", "error", err, "userID", userID)
 		return &ogen.CreatePlanBadRequest{Code: "BAD_REQUEST", Message: err.Error()}, nil
 	}
 
@@ -55,8 +57,10 @@ func (h *Handler) GetPlan(ctx context.Context, params ogen.GetPlanParams) (ogen.
 	plan, err := h.planUsecase.GetByID(ctx, uint64(params.PlanId), requestorID)
 	if err != nil {
 		if errors.Is(err, usecase.ErrNotFound) {
+			slog.WarnContext(ctx, "getPlan: not found", "planID", params.PlanId)
 			return &ogen.ErrorResponse{Code: "NOT_FOUND", Message: "plan not found"}, nil
 		}
+		slog.ErrorContext(ctx, "getPlan failed", "error", err, "planID", params.PlanId)
 		return &ogen.ErrorResponse{Code: "INTERNAL_ERROR", Message: err.Error()}, nil
 	}
 
@@ -80,6 +84,7 @@ func (h *Handler) ListPlans(ctx context.Context, params ogen.ListPlansParams) (*
 
 	plans, total, err := h.planUsecase.ListAll(ctx, page, limit, visibilityFilter)
 	if err != nil {
+		slog.ErrorContext(ctx, "listPlans failed", "error", err)
 		return nil, err
 	}
 
@@ -131,11 +136,14 @@ func (h *Handler) UpdatePlan(ctx context.Context, req *ogen.UpdatePlanRequest, p
 	plan, err := h.planUsecase.Update(ctx, uint64(params.PlanId), userID, input)
 	if err != nil {
 		if errors.Is(err, usecase.ErrNotFound) {
+			slog.WarnContext(ctx, "updatePlan: not found", "planID", params.PlanId)
 			return &ogen.UpdatePlanNotFound{Code: "NOT_FOUND", Message: "plan not found"}, nil
 		}
 		if errors.Is(err, usecase.ErrForbidden) {
+			slog.WarnContext(ctx, "updatePlan: forbidden", "planID", params.PlanId, "userID", userID)
 			return &ogen.UpdatePlanUnauthorized{Code: "FORBIDDEN", Message: "not the owner"}, nil
 		}
+		slog.ErrorContext(ctx, "updatePlan failed", "error", err, "planID", params.PlanId, "userID", userID)
 		return &ogen.UpdatePlanBadRequest{Code: "BAD_REQUEST", Message: err.Error()}, nil
 	}
 
@@ -151,11 +159,14 @@ func (h *Handler) DeletePlan(ctx context.Context, params ogen.DeletePlanParams) 
 	err := h.planUsecase.Delete(ctx, uint64(params.PlanId), userID)
 	if err != nil {
 		if errors.Is(err, usecase.ErrNotFound) {
+			slog.WarnContext(ctx, "deletePlan: not found", "planID", params.PlanId)
 			return &ogen.DeletePlanNotFound{Code: "NOT_FOUND", Message: "plan not found"}, nil
 		}
 		if errors.Is(err, usecase.ErrForbidden) {
+			slog.WarnContext(ctx, "deletePlan: forbidden", "planID", params.PlanId, "userID", userID)
 			return &ogen.DeletePlanUnauthorized{Code: "FORBIDDEN", Message: "not the owner"}, nil
 		}
+		slog.ErrorContext(ctx, "deletePlan failed", "error", err, "planID", params.PlanId, "userID", userID)
 		return &ogen.DeletePlanUnauthorized{Code: "INTERNAL_ERROR", Message: err.Error()}, nil
 	}
 
@@ -171,8 +182,10 @@ func (h *Handler) ClonePlan(ctx context.Context, params ogen.ClonePlanParams) (o
 	plan, err := h.planUsecase.Clone(ctx, uint64(params.PlanId), userID)
 	if err != nil {
 		if errors.Is(err, usecase.ErrNotFound) {
+			slog.WarnContext(ctx, "clonePlan: not found", "planID", params.PlanId)
 			return &ogen.ClonePlanNotFound{Code: "NOT_FOUND", Message: "plan not found"}, nil
 		}
+		slog.ErrorContext(ctx, "clonePlan failed", "error", err, "planID", params.PlanId, "userID", userID)
 		return &ogen.ClonePlanNotFound{Code: "INTERNAL_ERROR", Message: err.Error()}, nil
 	}
 

@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"errors"
+	"log/slog"
 
 	"github.com/miyazi/trip-planner/apps/api/internal/domain"
 	"github.com/miyazi/trip-planner/apps/api/internal/middleware"
@@ -29,6 +30,7 @@ func (h *Handler) CreateGroup(ctx context.Context, req *ogen.CreateGroupRequest)
 
 	group, err := h.groupUsecase.Create(ctx, userID, req.Name, description, planID)
 	if err != nil {
+		slog.ErrorContext(ctx, "createGroup failed", "error", err, "userID", userID)
 		return &ogen.CreateGroupBadRequest{Code: "BAD_REQUEST", Message: err.Error()}, nil
 	}
 
@@ -44,11 +46,14 @@ func (h *Handler) GetGroup(ctx context.Context, params ogen.GetGroupParams) (oge
 	group, err := h.groupUsecase.GetByID(ctx, uint64(params.GroupId), userID)
 	if err != nil {
 		if errors.Is(err, usecase.ErrNotFound) {
+			slog.WarnContext(ctx, "getGroup: not found", "groupID", params.GroupId)
 			return &ogen.GetGroupNotFound{Code: "NOT_FOUND", Message: "group not found"}, nil
 		}
 		if errors.Is(err, usecase.ErrForbidden) {
+			slog.WarnContext(ctx, "getGroup: forbidden", "groupID", params.GroupId, "userID", userID)
 			return &ogen.GetGroupUnauthorized{Code: "FORBIDDEN", Message: "not a member"}, nil
 		}
+		slog.ErrorContext(ctx, "getGroup failed", "error", err, "groupID", params.GroupId)
 		return &ogen.GetGroupNotFound{Code: "INTERNAL_ERROR", Message: err.Error()}, nil
 	}
 
@@ -63,6 +68,7 @@ func (h *Handler) ListGroups(ctx context.Context) (ogen.ListGroupsRes, error) {
 
 	groups, err := h.groupUsecase.GetUserGroups(ctx, userID)
 	if err != nil {
+		slog.ErrorContext(ctx, "listGroups failed", "error", err, "userID", userID)
 		return &ogen.ErrorResponse{Code: "INTERNAL_ERROR", Message: err.Error()}, nil
 	}
 
@@ -83,11 +89,14 @@ func (h *Handler) InviteMember(ctx context.Context, req *ogen.InviteMemberReques
 	member, err := h.groupUsecase.InviteMember(ctx, uint64(params.GroupId), userID, req.Email)
 	if err != nil {
 		if errors.Is(err, usecase.ErrNotFound) {
+			slog.WarnContext(ctx, "inviteMember: user not found", "email", req.Email, "groupID", params.GroupId)
 			return &ogen.InviteMemberNotFound{Code: "NOT_FOUND", Message: "user not found"}, nil
 		}
 		if errors.Is(err, usecase.ErrForbidden) {
+			slog.WarnContext(ctx, "inviteMember: forbidden", "groupID", params.GroupId, "userID", userID)
 			return &ogen.InviteMemberUnauthorized{Code: "FORBIDDEN", Message: "only owner can invite"}, nil
 		}
+		slog.ErrorContext(ctx, "inviteMember failed", "error", err, "groupID", params.GroupId)
 		return &ogen.InviteMemberBadRequest{Code: "BAD_REQUEST", Message: err.Error()}, nil
 	}
 
@@ -103,11 +112,14 @@ func (h *Handler) RemoveMember(ctx context.Context, params ogen.RemoveMemberPara
 	err := h.groupUsecase.RemoveMember(ctx, uint64(params.GroupId), userID, uint64(params.UserId))
 	if err != nil {
 		if errors.Is(err, usecase.ErrNotFound) {
+			slog.WarnContext(ctx, "removeMember: not found", "groupID", params.GroupId, "targetUserID", params.UserId)
 			return &ogen.RemoveMemberNotFound{Code: "NOT_FOUND", Message: "member not found"}, nil
 		}
 		if errors.Is(err, usecase.ErrForbidden) {
+			slog.WarnContext(ctx, "removeMember: forbidden", "groupID", params.GroupId, "userID", userID)
 			return &ogen.RemoveMemberUnauthorized{Code: "FORBIDDEN", Message: "only owner can remove"}, nil
 		}
+		slog.ErrorContext(ctx, "removeMember failed", "error", err, "groupID", params.GroupId)
 		return &ogen.RemoveMemberNotFound{Code: "BAD_REQUEST", Message: err.Error()}, nil
 	}
 

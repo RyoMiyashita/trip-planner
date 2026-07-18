@@ -11,11 +11,12 @@ import (
 var _ ogen.Handler = (*Handler)(nil)
 
 type Handler struct {
-	authUsecase     *usecase.AuthUsecase
-	planUsecase     *usecase.PlanUsecase
-	groupUsecase    *usecase.GroupUsecase
-	scheduleUsecase *usecase.ScheduleUsecase
-	cfg             *config.Config
+	authUsecase         *usecase.AuthUsecase
+	planUsecase         *usecase.PlanUsecase
+	groupUsecase        *usecase.GroupUsecase
+	scheduleUsecase     *usecase.ScheduleUsecase
+	planActivityUsecase *usecase.PlanActivityUsecase
+	cfg                 *config.Config
 }
 
 func New(database *db.DB, cfg *config.Config) *Handler {
@@ -24,12 +25,14 @@ func New(database *db.DB, cfg *config.Config) *Handler {
 	planRepo := repository.NewPlanRepository(sqlDB)
 	groupRepo := repository.NewGroupRepository(sqlDB)
 	scheduleRepo := repository.NewScheduleRepository(sqlDB)
+	planActivityRepo := repository.NewPlanActivityRepository(sqlDB)
 
 	return &Handler{
-		authUsecase:     usecase.NewAuthUsecase(userRepo, cfg.JWTSecret),
-		planUsecase:     usecase.NewPlanUsecase(planRepo, userRepo),
-		groupUsecase:    usecase.NewGroupUsecase(groupRepo, userRepo),
-		scheduleUsecase: usecase.NewScheduleUsecase(scheduleRepo, groupRepo),
-		cfg:             cfg,
+		authUsecase:         usecase.NewAuthUsecase(userRepo, cfg.JWTSecret),
+		planUsecase:         usecase.NewPlanUsecase(planRepo, userRepo),
+		groupUsecase:        usecase.NewGroupUsecase(groupRepo, userRepo),
+		scheduleUsecase:     usecase.NewScheduleUsecase(scheduleRepo, groupRepo),
+		planActivityUsecase: usecase.NewPlanActivityUsecase(planActivityRepo, planRepo),
+		cfg:                 cfg,
 	}
 }

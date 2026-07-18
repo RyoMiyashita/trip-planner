@@ -1,6 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
-import type { Plan, Group, ScheduleItem, User } from "@/types/api";
+import type {
+  Plan,
+  PlanActivity,
+  Group,
+  ScheduleItem,
+  User,
+} from "@/types/api";
 
 // Auth
 export function useMe() {
@@ -71,6 +77,69 @@ export function useClonePlan() {
     mutationFn: (id: number) =>
       api.post<{ plan: Plan }>(`/plans/${id}/clone`).then((r) => r.data.plan),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["plans"] }),
+  });
+}
+
+// Plan Activities
+export function usePlanActivities(planId: number, date?: string) {
+  return useQuery({
+    queryKey: ["planActivities", planId, date],
+    queryFn: () =>
+      api
+        .get<{ activities: PlanActivity[] }>(
+          `/plans/${planId}/activities`,
+          date ? { params: { date } } : undefined,
+        )
+        .then((r) => r.data.activities),
+    enabled: !!planId,
+  });
+}
+
+export function useCreatePlanActivity(planId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (
+      data: Omit<
+        PlanActivity,
+        "id" | "plan_id" | "created_by" | "created_at" | "updated_at"
+      >,
+    ) =>
+      api
+        .post<{ activity: PlanActivity }>(`/plans/${planId}/activities`, data)
+        .then((r) => r.data.activity),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["planActivities", planId] }),
+  });
+}
+
+export function useUpdatePlanActivity(planId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      activityId,
+      data,
+    }: {
+      activityId: number;
+      data: Partial<PlanActivity>;
+    }) =>
+      api
+        .put<{ activity: PlanActivity }>(
+          `/plans/${planId}/activities/${activityId}`,
+          data,
+        )
+        .then((r) => r.data.activity),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["planActivities", planId] }),
+  });
+}
+
+export function useDeletePlanActivity(planId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (activityId: number) =>
+      api.delete(`/plans/${planId}/activities/${activityId}`),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["planActivities", planId] }),
   });
 }
 

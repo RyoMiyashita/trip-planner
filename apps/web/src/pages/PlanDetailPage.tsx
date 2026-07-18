@@ -4,6 +4,7 @@ import { usePlan, useDeletePlan, useClonePlan } from "@/hooks/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PlanActivitiesSection } from "@/components/PlanActivitiesSection";
 
 function formatDate(dateStr?: string) {
   if (!dateStr) return "";
@@ -131,6 +132,13 @@ export function PlanDetailPage() {
           </div>
         </CardContent>
       </Card>
+
+      <PlanActivitiesSection
+        planId={plan.id}
+        isOwner={!!isOwner}
+        startDate={plan.start_date}
+        endDate={plan.end_date}
+      />
     </div>
   );
 }
