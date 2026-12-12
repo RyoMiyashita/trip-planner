@@ -1,6 +1,6 @@
 # チャットでプランの土台を作る（設計）
 
-最終更新: 2026-12-12 / 状態: 設計 + ドメイン層のみ実装済み
+最終更新: 2026-12-12 / 状態: API とチャット画面を実装済み（実際の DB と AI につないだ確認はまだ）
 
 [ロードマップ](../product/roadmap.md) フェーズ 1 の設計です。
 
@@ -18,7 +18,7 @@
 - **保存は 1 トランザクション。** プランとアクティビティを同時に作り、途中で失敗したら何も残さない
 - **作成者が確認してから保存する。** AI が勝手にプランを作ることはない
 
-## API（`docs/api/openapi.yaml` に追加する予定の内容）
+## API（`docs/api/openapi.yaml` に定義済み）
 
 ### `POST /api/v1/plan-drafts/chat`（要認証、operationId: `chatPlanDraft`）
 
@@ -33,7 +33,7 @@
 }
 ```
 
-- `messages`: これまでの会話（`user` / `assistant`）。最後は `user`
+- `messages`: これまでの会話（`user` / `assistant`）。最後は `user`。40 件まで、1 件 4000 文字まで
 - `draft`: いま画面にある下書き。初回は省略。2 回目以降は載せて「これを直して」と頼む
 
 レスポンス 200:
@@ -45,8 +45,9 @@
 }
 ```
 
-- `reply`: 画面に出す AI の返事。情報が足りないときは質問だけが返り、`draft` は前のまま
-- エラー: 400（入力不正）、401、429（利用上限）、503 `AI_UNAVAILABLE`（AI のキーが未設定、または提供元の障害）
+- `reply`: 画面に出す AI の返事
+- `draft`: 正規化済みのいまの下書き。AI が質問だけを返したときは、送った下書きがそのまま返る。まだ下書きがなければ省略
+- エラー: 400 `BAD_REQUEST`（入力不正）、401、429 `RATE_LIMITED`（1 日の利用上限）、503 `AI_UNAVAILABLE`（AI のキーが未設定、または提供元の障害）。提供元のエラー文はログにだけ出し、クライアントには返さない
 
 ### `POST /api/v1/plan-drafts/commit`（要認証、operationId: `commitPlanDraft`）
 
@@ -82,7 +83,7 @@
 
 ## 正規化（`domain.PlanDraft.Normalize`）
 
-実装済み: `apps/api/internal/domain/plan_draft.go`
+実装: `apps/api/internal/domain/plan_draft.go`
 
 - 文字列の前後の空白を落とし、DB の列に入る長さに切る
 - タイトルが空のアクティビティ、`day` が範囲外（1 未満、60 超）のアクティビティは捨てる
@@ -97,65 +98,98 @@
 ## バックエンドの構成
 
 ```
-handler/plan_draft_handler.go     ogen のハンドラ実装（変換のみ）
-usecase/plan_draft_usecase.go     Chat / Commit。PlanDraftGenerator に依存
-usecase/plan_draft_generator.go   インターフェース定義
-infra/ai/claude_generator.go      Claude API による実装（公式 Go SDK）
-domain/plan_draft.go              下書きの型、正規化、検証  ← 実装済み
+handler/plan_draft_handler.go            ogen のハンドラ実装（変換とエラーの対応付けのみ）
+usecase/plan_draft_usecase.go            Chat / Commit と、依存するインターフェースの定義
+usecase/ai_daily_limiter.go              ユーザーごとの 1 日の回数上限（メモリ内）
+repository/plan_draft_repository.go      プランとアクティビティを 1 トランザクションで保存
+infrastructure/ai/claude_generator.go    Claude API による実装（公式 Go SDK）
+infrastructure/ai/prompt.go              システムプロンプトとツールのスキーマ
+domain/plan_draft.go                     下書きの型、正規化、検証
 ```
 
-`PlanDraftGenerator`:
+ユースケースが依存するインターフェース（`usecase/plan_draft_usecase.go`）:
 
 ```go
 type PlanDraftGenerator interface {
-    Generate(ctx context.Context, in GenerateInput) (GenerateOutput, error)
+    Generate(ctx context.Context, in PlanDraftGenerateInput) (PlanDraftGenerateOutput, error)
 }
 
-type GenerateInput struct {
-    Messages []ChatMessage      // 会話
-    Draft    *domain.PlanDraft  // いまの下書き（なければ nil）
-    Today    time.Time          // 「来月」などを解決するため
+type PlanDraftGenerateInput struct {
+    Messages []PlanDraftChatMessage // 会話
+    Draft    *domain.PlanDraft      // いまの下書き（なければ nil）
+    Today    time.Time              // 「来月」などを解決するため
 }
 
-type GenerateOutput struct {
+type PlanDraftGenerateOutput struct {
     Reply string
-    Draft *domain.PlanDraft     // 変更がなければ nil
+    Draft *domain.PlanDraft // 変更がなければ nil
 }
+
+type PlanDraftStore interface { /* CreatePlanWithActivities */ }
+type PlanFinder interface { /* FindByID */ }
+type AIRateLimiter interface { /* Allow(userID, now) bool */ }
 ```
 
 AI 実装のメモ:
 
-- 下書きはツール呼び出し（スキーマ固定）で受け取り、自由文から JSON を切り出すことはしない
-- 今日の日付はシステムプロンプトではなく会話側に入れる（プロンプトキャッシュを壊さないため）
-- API キーとモデル名は環境変数。キーが未設定なら 503 を返し、サーバー自体は起動する
-- 応答の `stop_reason` を確認し、拒否・途中打ち切りはエラーとして扱う
-- 1 リクエストあたりの会話の長さと、ユーザーごとの 1 日の回数に上限を置く
+- 1 回のチャット送信につき API 呼び出しは 1 回。下書きはツール呼び出し（`update_plan_draft`、strict なスキーマ）で受け取り、自由文から JSON を切り出すことはしない
+- 今日の日付といまの下書きは、システムプロンプトではなく最新のユーザー発言に付ける（プロンプトキャッシュを壊さないため）
+- 応答の `stop_reason` を確認する。拒否は決まった文面の返事にして下書きは変えない。途中打ち切りはエラーにする
+- 安全判定で拒否されたときに別モデルへ切り替える仕組み（サーバー側のフォールバック）を有効にしている
+- リクエストのタイムアウトは 3 分
+
+環境変数（`apps/api/.env.example` に記載）:
+
+| 変数 | 既定値 | 説明 |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | なし | 未設定だとチャットは 503 を返す。サーバーは起動し、保存（commit）とフォームは動く |
+| `ANTHROPIC_MODEL` | `claude-opus-5-5` | 使うモデル |
+| `AI_DAILY_LIMIT` | 50 | ユーザーごとの 1 日のチャット回数。0 で AI を止める |
+
+回数上限はメモリ内で数えているので、サーバーを再起動すると戻り、複数台構成では台ごとの上限になる。
+公開前に DB か Redis で数える形に直す。
 
 ## フロントの構成
 
-- `/plans/new` をチャット画面にする。左（スマホでは上）に会話、右に下書きのプレビュー
-- 既存のフォームは `/plans/new/manual` に移し、チャット画面から「手動で作る」で行ける
+```
+pages/ChatPlanPage.tsx            チャット画面（/plans/new）
+components/PlanDraftPreview.tsx   下書きのプレビュー。タイトルと開始日はその場で直せる
+lib/planDraft.ts                  日付の計算、日ごとのグループ分け、保存できるかの判定など（React に依存しない）
+lib/activityCategory.ts           カテゴリのアイコン・ラベル・色（既存の編集画面と共有）
+hooks/api.ts                      useChatPlanDraft / useCommitPlanDraft
+```
+
+- `/plans/new` がチャット画面。左（スマホでは上）に会話、右に下書きのプレビュー
+- 既存のフォームは `/plans/new/manual` に移し、チャット画面から「フォームで作る」で行ける
 - 「このプランで保存」で commit → プラン詳細へ。以降の編集は既存の `PlanActivitiesSection`
-- AI が使えないとき（503）はフォームへの導線を出す
+- 公開範囲は保存前に選べる。既定は非公開
+- 会話と下書きは `sessionStorage` に置き、リロードしても続きから再開できる。保存するか「最初からやり直す」で消える
+- AI が使えないとき（503）と上限に達したとき（429）はフォームへの導線を出す
+- AI が書いた文章はテキストとして表示し、HTML としては解釈しない
 
 ## テスト
 
-- ドメイン: `Normalize` / 検証の表形式テスト（実装済み）
-- ユースケース: 偽の `PlanDraftGenerator` で Chat、sqlmock か実 DB で Commit のトランザクション
-- ハンドラ: 認証なし 401、キー未設定 503
-- AI 実装そのものは実 API を叩かず、リクエスト組み立てと応答の変換だけを単体テストする
+- ドメイン: `Normalize` / 検証の表形式テスト
+- ユースケース: 偽の `PlanDraftGenerator` と偽のストアで Chat / Commit、回数上限
+- リポジトリ: 標準ライブラリだけで作った偽の DB ドライバで、コミット・ロールバック・開始失敗を確認（実際の MySQL には未接続）
+- ハンドラ: ogen のサーバーを通して 200 / 201 / 400 / 401 / 429 / 503 / 500
+- AI 実装: 実 API は叩かない。ローカルの偽サーバーに向けて、リクエストの中身と応答の変換を確認
+- フロント: `lib/planDraft.ts` を `npm test`（`node --test`）で確認。画面のコンポーネントテストはまだない（テスト用パッケージの追加が必要）
 
-## 実装の順番
+## まだ確かめていないこと
 
-1. ドメイン層（`PlanDraft` と正規化）← 済
-2. OpenAPI に 2 エンドポイントを追加し、ogen を再生成
-3. Commit（AI なしで動く。下書き JSON を手で投げて保存できる）
-4. `PlanDraftGenerator` と Chat、Claude API 実装
-5. フロントのチャット画面と導線の入れ替え
-6. 自分のプラン一覧、利用回数の上限
+- 実際の MySQL に対する保存（この機能でスキーマは変えていない）
+- 実際の AI を呼んだときのプランの質、応答時間、費用
+- ブラウザでの見た目と操作
+
+## 次にやること
+
+1. 手元で API キーを設定して通しで動かし、プロンプトを調整する
+2. 自分のプラン一覧（作ったプランに戻れるようにする）
+3. 生成中の表示をストリーミングにする（いまは一括応答）
+4. 画面のコンポーネントテスト
 
 ## 未決定
 
-- AI の提供元・モデル・月の費用上限（有料。持ち主の判断）
-- 下書きをブラウザに一時保存するか（リロードで消えないように）
-- 生成中の表示をストリーミングにするか（最初は一括応答で始める想定）
+- AI の提供元・モデル・月の費用上限（有料。持ち主の判断）。いまの既定値は上の表のとおり
+- 1 日の回数上限の値
