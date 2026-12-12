@@ -62,6 +62,22 @@ func (s *BearerAuth) SetRoles(val []string) {
 	s.Roles = val
 }
 
+type ChatPlanDraftBadRequest ErrorResponse
+
+func (*ChatPlanDraftBadRequest) chatPlanDraftRes() {}
+
+type ChatPlanDraftServiceUnavailable ErrorResponse
+
+func (*ChatPlanDraftServiceUnavailable) chatPlanDraftRes() {}
+
+type ChatPlanDraftTooManyRequests ErrorResponse
+
+func (*ChatPlanDraftTooManyRequests) chatPlanDraftRes() {}
+
+type ChatPlanDraftUnauthorized ErrorResponse
+
+func (*ChatPlanDraftUnauthorized) chatPlanDraftRes() {}
+
 type ClonePlanNotFound ErrorResponse
 
 func (*ClonePlanNotFound) clonePlanRes() {}
@@ -69,6 +85,88 @@ func (*ClonePlanNotFound) clonePlanRes() {}
 type ClonePlanUnauthorized ErrorResponse
 
 func (*ClonePlanUnauthorized) clonePlanRes() {}
+
+type CommitPlanDraftBadRequest ErrorResponse
+
+func (*CommitPlanDraftBadRequest) commitPlanDraftRes() {}
+
+// Ref: #/components/schemas/CommitPlanDraftRequest
+type CommitPlanDraftRequest struct {
+	Draft      PlanDraft                           `json:"draft"`
+	Visibility OptCommitPlanDraftRequestVisibility `json:"visibility"`
+}
+
+// GetDraft returns the value of Draft.
+func (s *CommitPlanDraftRequest) GetDraft() PlanDraft {
+	return s.Draft
+}
+
+// GetVisibility returns the value of Visibility.
+func (s *CommitPlanDraftRequest) GetVisibility() OptCommitPlanDraftRequestVisibility {
+	return s.Visibility
+}
+
+// SetDraft sets the value of Draft.
+func (s *CommitPlanDraftRequest) SetDraft(val PlanDraft) {
+	s.Draft = val
+}
+
+// SetVisibility sets the value of Visibility.
+func (s *CommitPlanDraftRequest) SetVisibility(val OptCommitPlanDraftRequestVisibility) {
+	s.Visibility = val
+}
+
+type CommitPlanDraftRequestVisibility string
+
+const (
+	CommitPlanDraftRequestVisibilityPublic  CommitPlanDraftRequestVisibility = "public"
+	CommitPlanDraftRequestVisibilityPrivate CommitPlanDraftRequestVisibility = "private"
+	CommitPlanDraftRequestVisibilityLimited CommitPlanDraftRequestVisibility = "limited"
+)
+
+// AllValues returns all CommitPlanDraftRequestVisibility values.
+func (CommitPlanDraftRequestVisibility) AllValues() []CommitPlanDraftRequestVisibility {
+	return []CommitPlanDraftRequestVisibility{
+		CommitPlanDraftRequestVisibilityPublic,
+		CommitPlanDraftRequestVisibilityPrivate,
+		CommitPlanDraftRequestVisibilityLimited,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CommitPlanDraftRequestVisibility) MarshalText() ([]byte, error) {
+	switch s {
+	case CommitPlanDraftRequestVisibilityPublic:
+		return []byte(s), nil
+	case CommitPlanDraftRequestVisibilityPrivate:
+		return []byte(s), nil
+	case CommitPlanDraftRequestVisibilityLimited:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CommitPlanDraftRequestVisibility) UnmarshalText(data []byte) error {
+	switch CommitPlanDraftRequestVisibility(data) {
+	case CommitPlanDraftRequestVisibilityPublic:
+		*s = CommitPlanDraftRequestVisibilityPublic
+		return nil
+	case CommitPlanDraftRequestVisibilityPrivate:
+		*s = CommitPlanDraftRequestVisibilityPrivate
+		return nil
+	case CommitPlanDraftRequestVisibilityLimited:
+		*s = CommitPlanDraftRequestVisibilityLimited
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type CommitPlanDraftUnauthorized ErrorResponse
+
+func (*CommitPlanDraftUnauthorized) commitPlanDraftRes() {}
 
 type CreateGroupBadRequest ErrorResponse
 
@@ -1019,6 +1117,52 @@ func (s *LoginRequest) SetPassword(val string) {
 	s.Password = val
 }
 
+// NewOptCommitPlanDraftRequestVisibility returns new OptCommitPlanDraftRequestVisibility with value set to v.
+func NewOptCommitPlanDraftRequestVisibility(v CommitPlanDraftRequestVisibility) OptCommitPlanDraftRequestVisibility {
+	return OptCommitPlanDraftRequestVisibility{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCommitPlanDraftRequestVisibility is optional CommitPlanDraftRequestVisibility.
+type OptCommitPlanDraftRequestVisibility struct {
+	Value CommitPlanDraftRequestVisibility
+	Set   bool
+}
+
+// IsSet returns true if OptCommitPlanDraftRequestVisibility was set.
+func (o OptCommitPlanDraftRequestVisibility) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCommitPlanDraftRequestVisibility) Reset() {
+	var v CommitPlanDraftRequestVisibility
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCommitPlanDraftRequestVisibility) SetTo(v CommitPlanDraftRequestVisibility) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCommitPlanDraftRequestVisibility) Get() (v CommitPlanDraftRequestVisibility, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCommitPlanDraftRequestVisibility) Or(d CommitPlanDraftRequestVisibility) CommitPlanDraftRequestVisibility {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptCreatePlanActivityRequestCategory returns new OptCreatePlanActivityRequestCategory with value set to v.
 func NewOptCreatePlanActivityRequestCategory(v CreatePlanActivityRequestCategory) OptCreatePlanActivityRequestCategory {
 	return OptCreatePlanActivityRequestCategory{
@@ -1749,6 +1893,52 @@ func (o OptNilString) Or(d string) string {
 	return d
 }
 
+// NewOptPlanDraft returns new OptPlanDraft with value set to v.
+func NewOptPlanDraft(v PlanDraft) OptPlanDraft {
+	return OptPlanDraft{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPlanDraft is optional PlanDraft.
+type OptPlanDraft struct {
+	Value PlanDraft
+	Set   bool
+}
+
+// IsSet returns true if OptPlanDraft was set.
+func (o OptPlanDraft) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPlanDraft) Reset() {
+	var v PlanDraft
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPlanDraft) SetTo(v PlanDraft) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPlanDraft) Get() (v PlanDraft, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPlanDraft) Or(d PlanDraft) PlanDraft {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptString returns new OptString with value set to v.
 func NewOptString(v string) OptString {
 	return OptString{
@@ -2349,6 +2539,393 @@ func (s *PlanActivityResponse) SetActivity(val PlanActivity) {
 func (*PlanActivityResponse) createPlanActivityRes() {}
 func (*PlanActivityResponse) updatePlanActivityRes() {}
 
+// A plan that is not saved yet. Activities are placed on days relative to start_date.
+// Ref: #/components/schemas/PlanDraft
+type PlanDraft struct {
+	Title       string              `json:"title"`
+	Description OptString           `json:"description"`
+	Destination OptString           `json:"destination"`
+	StartDate   OptDate             `json:"start_date"`
+	EndDate     OptDate             `json:"end_date"`
+	Budget      OptInt              `json:"budget"`
+	Activities  []PlanDraftActivity `json:"activities"`
+}
+
+// GetTitle returns the value of Title.
+func (s *PlanDraft) GetTitle() string {
+	return s.Title
+}
+
+// GetDescription returns the value of Description.
+func (s *PlanDraft) GetDescription() OptString {
+	return s.Description
+}
+
+// GetDestination returns the value of Destination.
+func (s *PlanDraft) GetDestination() OptString {
+	return s.Destination
+}
+
+// GetStartDate returns the value of StartDate.
+func (s *PlanDraft) GetStartDate() OptDate {
+	return s.StartDate
+}
+
+// GetEndDate returns the value of EndDate.
+func (s *PlanDraft) GetEndDate() OptDate {
+	return s.EndDate
+}
+
+// GetBudget returns the value of Budget.
+func (s *PlanDraft) GetBudget() OptInt {
+	return s.Budget
+}
+
+// GetActivities returns the value of Activities.
+func (s *PlanDraft) GetActivities() []PlanDraftActivity {
+	return s.Activities
+}
+
+// SetTitle sets the value of Title.
+func (s *PlanDraft) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetDescription sets the value of Description.
+func (s *PlanDraft) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *PlanDraft) SetDestination(val OptString) {
+	s.Destination = val
+}
+
+// SetStartDate sets the value of StartDate.
+func (s *PlanDraft) SetStartDate(val OptDate) {
+	s.StartDate = val
+}
+
+// SetEndDate sets the value of EndDate.
+func (s *PlanDraft) SetEndDate(val OptDate) {
+	s.EndDate = val
+}
+
+// SetBudget sets the value of Budget.
+func (s *PlanDraft) SetBudget(val OptInt) {
+	s.Budget = val
+}
+
+// SetActivities sets the value of Activities.
+func (s *PlanDraft) SetActivities(val []PlanDraftActivity) {
+	s.Activities = val
+}
+
+// Ref: #/components/schemas/PlanDraftActivity
+type PlanDraftActivity struct {
+	// 1 is the first day of the trip.
+	Day int `json:"day"`
+	// HH:MM.
+	StartTime OptString `json:"start_time"`
+	// HH:MM.
+	EndTime       OptString                 `json:"end_time"`
+	Title         string                    `json:"title"`
+	Description   OptString                 `json:"description"`
+	Location      OptString                 `json:"location"`
+	Category      PlanDraftActivityCategory `json:"category"`
+	EstimatedCost OptInt                    `json:"estimated_cost"`
+	Memo          OptString                 `json:"memo"`
+}
+
+// GetDay returns the value of Day.
+func (s *PlanDraftActivity) GetDay() int {
+	return s.Day
+}
+
+// GetStartTime returns the value of StartTime.
+func (s *PlanDraftActivity) GetStartTime() OptString {
+	return s.StartTime
+}
+
+// GetEndTime returns the value of EndTime.
+func (s *PlanDraftActivity) GetEndTime() OptString {
+	return s.EndTime
+}
+
+// GetTitle returns the value of Title.
+func (s *PlanDraftActivity) GetTitle() string {
+	return s.Title
+}
+
+// GetDescription returns the value of Description.
+func (s *PlanDraftActivity) GetDescription() OptString {
+	return s.Description
+}
+
+// GetLocation returns the value of Location.
+func (s *PlanDraftActivity) GetLocation() OptString {
+	return s.Location
+}
+
+// GetCategory returns the value of Category.
+func (s *PlanDraftActivity) GetCategory() PlanDraftActivityCategory {
+	return s.Category
+}
+
+// GetEstimatedCost returns the value of EstimatedCost.
+func (s *PlanDraftActivity) GetEstimatedCost() OptInt {
+	return s.EstimatedCost
+}
+
+// GetMemo returns the value of Memo.
+func (s *PlanDraftActivity) GetMemo() OptString {
+	return s.Memo
+}
+
+// SetDay sets the value of Day.
+func (s *PlanDraftActivity) SetDay(val int) {
+	s.Day = val
+}
+
+// SetStartTime sets the value of StartTime.
+func (s *PlanDraftActivity) SetStartTime(val OptString) {
+	s.StartTime = val
+}
+
+// SetEndTime sets the value of EndTime.
+func (s *PlanDraftActivity) SetEndTime(val OptString) {
+	s.EndTime = val
+}
+
+// SetTitle sets the value of Title.
+func (s *PlanDraftActivity) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetDescription sets the value of Description.
+func (s *PlanDraftActivity) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// SetLocation sets the value of Location.
+func (s *PlanDraftActivity) SetLocation(val OptString) {
+	s.Location = val
+}
+
+// SetCategory sets the value of Category.
+func (s *PlanDraftActivity) SetCategory(val PlanDraftActivityCategory) {
+	s.Category = val
+}
+
+// SetEstimatedCost sets the value of EstimatedCost.
+func (s *PlanDraftActivity) SetEstimatedCost(val OptInt) {
+	s.EstimatedCost = val
+}
+
+// SetMemo sets the value of Memo.
+func (s *PlanDraftActivity) SetMemo(val OptString) {
+	s.Memo = val
+}
+
+type PlanDraftActivityCategory string
+
+const (
+	PlanDraftActivityCategoryTransport     PlanDraftActivityCategory = "transport"
+	PlanDraftActivityCategorySightseeing   PlanDraftActivityCategory = "sightseeing"
+	PlanDraftActivityCategoryMeal          PlanDraftActivityCategory = "meal"
+	PlanDraftActivityCategoryAccommodation PlanDraftActivityCategory = "accommodation"
+	PlanDraftActivityCategoryActivity      PlanDraftActivityCategory = "activity"
+	PlanDraftActivityCategoryShopping      PlanDraftActivityCategory = "shopping"
+	PlanDraftActivityCategoryOther         PlanDraftActivityCategory = "other"
+)
+
+// AllValues returns all PlanDraftActivityCategory values.
+func (PlanDraftActivityCategory) AllValues() []PlanDraftActivityCategory {
+	return []PlanDraftActivityCategory{
+		PlanDraftActivityCategoryTransport,
+		PlanDraftActivityCategorySightseeing,
+		PlanDraftActivityCategoryMeal,
+		PlanDraftActivityCategoryAccommodation,
+		PlanDraftActivityCategoryActivity,
+		PlanDraftActivityCategoryShopping,
+		PlanDraftActivityCategoryOther,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PlanDraftActivityCategory) MarshalText() ([]byte, error) {
+	switch s {
+	case PlanDraftActivityCategoryTransport:
+		return []byte(s), nil
+	case PlanDraftActivityCategorySightseeing:
+		return []byte(s), nil
+	case PlanDraftActivityCategoryMeal:
+		return []byte(s), nil
+	case PlanDraftActivityCategoryAccommodation:
+		return []byte(s), nil
+	case PlanDraftActivityCategoryActivity:
+		return []byte(s), nil
+	case PlanDraftActivityCategoryShopping:
+		return []byte(s), nil
+	case PlanDraftActivityCategoryOther:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PlanDraftActivityCategory) UnmarshalText(data []byte) error {
+	switch PlanDraftActivityCategory(data) {
+	case PlanDraftActivityCategoryTransport:
+		*s = PlanDraftActivityCategoryTransport
+		return nil
+	case PlanDraftActivityCategorySightseeing:
+		*s = PlanDraftActivityCategorySightseeing
+		return nil
+	case PlanDraftActivityCategoryMeal:
+		*s = PlanDraftActivityCategoryMeal
+		return nil
+	case PlanDraftActivityCategoryAccommodation:
+		*s = PlanDraftActivityCategoryAccommodation
+		return nil
+	case PlanDraftActivityCategoryActivity:
+		*s = PlanDraftActivityCategoryActivity
+		return nil
+	case PlanDraftActivityCategoryShopping:
+		*s = PlanDraftActivityCategoryShopping
+		return nil
+	case PlanDraftActivityCategoryOther:
+		*s = PlanDraftActivityCategoryOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/PlanDraftChatMessage
+type PlanDraftChatMessage struct {
+	Role    PlanDraftChatMessageRole `json:"role"`
+	Content string                   `json:"content"`
+}
+
+// GetRole returns the value of Role.
+func (s *PlanDraftChatMessage) GetRole() PlanDraftChatMessageRole {
+	return s.Role
+}
+
+// GetContent returns the value of Content.
+func (s *PlanDraftChatMessage) GetContent() string {
+	return s.Content
+}
+
+// SetRole sets the value of Role.
+func (s *PlanDraftChatMessage) SetRole(val PlanDraftChatMessageRole) {
+	s.Role = val
+}
+
+// SetContent sets the value of Content.
+func (s *PlanDraftChatMessage) SetContent(val string) {
+	s.Content = val
+}
+
+type PlanDraftChatMessageRole string
+
+const (
+	PlanDraftChatMessageRoleUser      PlanDraftChatMessageRole = "user"
+	PlanDraftChatMessageRoleAssistant PlanDraftChatMessageRole = "assistant"
+)
+
+// AllValues returns all PlanDraftChatMessageRole values.
+func (PlanDraftChatMessageRole) AllValues() []PlanDraftChatMessageRole {
+	return []PlanDraftChatMessageRole{
+		PlanDraftChatMessageRoleUser,
+		PlanDraftChatMessageRoleAssistant,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PlanDraftChatMessageRole) MarshalText() ([]byte, error) {
+	switch s {
+	case PlanDraftChatMessageRoleUser:
+		return []byte(s), nil
+	case PlanDraftChatMessageRoleAssistant:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PlanDraftChatMessageRole) UnmarshalText(data []byte) error {
+	switch PlanDraftChatMessageRole(data) {
+	case PlanDraftChatMessageRoleUser:
+		*s = PlanDraftChatMessageRoleUser
+		return nil
+	case PlanDraftChatMessageRoleAssistant:
+		*s = PlanDraftChatMessageRoleAssistant
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/PlanDraftChatRequest
+type PlanDraftChatRequest struct {
+	// The conversation so far, oldest first. The last message must be from the user.
+	Messages []PlanDraftChatMessage `json:"messages"`
+	Draft    OptPlanDraft           `json:"draft"`
+}
+
+// GetMessages returns the value of Messages.
+func (s *PlanDraftChatRequest) GetMessages() []PlanDraftChatMessage {
+	return s.Messages
+}
+
+// GetDraft returns the value of Draft.
+func (s *PlanDraftChatRequest) GetDraft() OptPlanDraft {
+	return s.Draft
+}
+
+// SetMessages sets the value of Messages.
+func (s *PlanDraftChatRequest) SetMessages(val []PlanDraftChatMessage) {
+	s.Messages = val
+}
+
+// SetDraft sets the value of Draft.
+func (s *PlanDraftChatRequest) SetDraft(val OptPlanDraft) {
+	s.Draft = val
+}
+
+// Ref: #/components/schemas/PlanDraftChatResponse
+type PlanDraftChatResponse struct {
+	// The assistant's message to show to the user.
+	Reply string       `json:"reply"`
+	Draft OptPlanDraft `json:"draft"`
+}
+
+// GetReply returns the value of Reply.
+func (s *PlanDraftChatResponse) GetReply() string {
+	return s.Reply
+}
+
+// GetDraft returns the value of Draft.
+func (s *PlanDraftChatResponse) GetDraft() OptPlanDraft {
+	return s.Draft
+}
+
+// SetReply sets the value of Reply.
+func (s *PlanDraftChatResponse) SetReply(val string) {
+	s.Reply = val
+}
+
+// SetDraft sets the value of Draft.
+func (s *PlanDraftChatResponse) SetDraft(val OptPlanDraft) {
+	s.Draft = val
+}
+
+func (*PlanDraftChatResponse) chatPlanDraftRes() {}
+
 // Ref: #/components/schemas/PlanListResponse
 type PlanListResponse struct {
 	Plans []Plan `json:"plans"`
@@ -2412,10 +2989,11 @@ func (s *PlanResponse) SetPlan(val Plan) {
 	s.Plan = val
 }
 
-func (*PlanResponse) clonePlanRes()  {}
-func (*PlanResponse) createPlanRes() {}
-func (*PlanResponse) getPlanRes()    {}
-func (*PlanResponse) updatePlanRes() {}
+func (*PlanResponse) clonePlanRes()       {}
+func (*PlanResponse) commitPlanDraftRes() {}
+func (*PlanResponse) createPlanRes()      {}
+func (*PlanResponse) getPlanRes()         {}
+func (*PlanResponse) updatePlanRes()      {}
 
 type PlanVisibility string
 

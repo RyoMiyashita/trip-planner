@@ -266,6 +266,87 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
 
   # ── Groups ────────────────────────────────────────────
+  /api/v1/plan-drafts/chat:
+    post:
+      operationId: chatPlanDraft
+      tags: [PlanDrafts]
+      summary: Create or revise a plan draft by chatting with the AI assistant
+      description: |
+        Stateless. The client keeps the conversation and the current draft and
+        sends both on every call. Nothing is saved until the draft is committed.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanDraftChatRequest"
+      responses:
+        "200":
+          description: The assistant's reply and the current draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlanDraftChatResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Daily limit of AI requests reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: The AI assistant is not configured or not reachable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/plan-drafts/commit:
+    post:
+      operationId: commitPlanDraft
+      tags: [PlanDrafts]
+      summary: Save a plan draft as a plan with its activities
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommitPlanDraftRequest"
+      responses:
+        "201":
+          description: Plan created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlanResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /api/v1/groups:
     get:
       operationId: listGroups
@@ -1101,6 +1182,116 @@ components:
           type: string
 
     # ── Schedule ──────────────────────────────────────
+    PlanDraft:
+      type: object
+      description: A plan that is not saved yet. Activities are placed on days relative to start_date.
+      required: [title, activities]
+      properties:
+        title:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          maxLength: 2000
+        destination:
+          type: string
+          maxLength: 255
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        budget:
+          type: integer
+          minimum: 0
+        activities:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/PlanDraftActivity"
+
+    PlanDraftActivity:
+      type: object
+      required: [day, title, category]
+      properties:
+        day:
+          type: integer
+          minimum: 1
+          maximum: 60
+          description: 1 is the first day of the trip
+        start_time:
+          type: string
+          description: HH:MM
+        end_time:
+          type: string
+          description: HH:MM
+        title:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          maxLength: 2000
+        location:
+          type: string
+          maxLength: 255
+        category:
+          type: string
+          enum: [transport, sightseeing, meal, accommodation, activity, shopping, other]
+        estimated_cost:
+          type: integer
+          minimum: 0
+        memo:
+          type: string
+          maxLength: 2000
+
+    PlanDraftChatMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+          minLength: 1
+          maxLength: 4000
+
+    PlanDraftChatRequest:
+      type: object
+      required: [messages]
+      properties:
+        messages:
+          type: array
+          minItems: 1
+          maxItems: 40
+          description: The conversation so far, oldest first. The last message must be from the user.
+          items:
+            $ref: "#/components/schemas/PlanDraftChatMessage"
+        draft:
+          $ref: "#/components/schemas/PlanDraft"
+
+    PlanDraftChatResponse:
+      type: object
+      required: [reply]
+      properties:
+        reply:
+          type: string
+          description: The assistant's message to show to the user
+        draft:
+          $ref: "#/components/schemas/PlanDraft"
+
+    CommitPlanDraftRequest:
+      type: object
+      required: [draft]
+      properties:
+        draft:
+          $ref: "#/components/schemas/PlanDraft"
+        visibility:
+          type: string
+          enum: [public, private, limited]
+          default: private
+
     ScheduleItem:
       type: object
       required: [id, group_id, title, start_time, type, created_by, created_at]

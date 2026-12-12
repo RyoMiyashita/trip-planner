@@ -13,12 +13,31 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// ChatPlanDraft implements chatPlanDraft operation.
+//
+// Stateless. The client keeps the conversation and the current draft and sends both on every call.
+// Nothing is saved until the draft is committed.
+//
+// POST /api/v1/plan-drafts/chat
+func (UnimplementedHandler) ChatPlanDraft(ctx context.Context, req *PlanDraftChatRequest) (r ChatPlanDraftRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ClonePlan implements clonePlan operation.
 //
 // Clone a plan.
 //
 // POST /api/v1/plans/{planId}/clone
 func (UnimplementedHandler) ClonePlan(ctx context.Context, params ClonePlanParams) (r ClonePlanRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CommitPlanDraft implements commitPlanDraft operation.
+//
+// Save a plan draft as a plan with its activities.
+//
+// POST /api/v1/plan-drafts/commit
+func (UnimplementedHandler) CommitPlanDraft(ctx context.Context, req *CommitPlanDraftRequest) (r CommitPlanDraftRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
