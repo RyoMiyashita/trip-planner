@@ -83,7 +83,7 @@ type Handler interface {
 	GetMe(ctx context.Context) (GetMeRes, error)
 	// GetPlan implements getPlan operation.
 	//
-	// Get a plan by ID.
+	// Public and limited plans can be read without a token. A private plan is returned only to its owner.
 	//
 	// GET /api/v1/plans/{planId}
 	GetPlan(ctx context.Context, params GetPlanParams) (GetPlanRes, error)
@@ -101,7 +101,7 @@ type Handler interface {
 	ListGroups(ctx context.Context) (ListGroupsRes, error)
 	// ListPlanActivities implements listPlanActivities operation.
 	//
-	// List activities for a plan.
+	// Follows the same visibility rule as getPlan.
 	//
 	// GET /api/v1/plans/{planId}/activities
 	ListPlanActivities(ctx context.Context, params ListPlanActivitiesParams) (ListPlanActivitiesRes, error)

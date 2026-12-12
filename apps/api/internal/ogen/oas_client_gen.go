@@ -104,7 +104,7 @@ type Invoker interface {
 	GetMe(ctx context.Context) (GetMeRes, error)
 	// GetPlan invokes getPlan operation.
 	//
-	// Get a plan by ID.
+	// Public and limited plans can be read without a token. A private plan is returned only to its owner.
 	//
 	// GET /api/v1/plans/{planId}
 	GetPlan(ctx context.Context, params GetPlanParams) (GetPlanRes, error)
@@ -122,7 +122,7 @@ type Invoker interface {
 	ListGroups(ctx context.Context) (ListGroupsRes, error)
 	// ListPlanActivities invokes listPlanActivities operation.
 	//
-	// List activities for a plan.
+	// Follows the same visibility rule as getPlan.
 	//
 	// GET /api/v1/plans/{planId}/activities
 	ListPlanActivities(ctx context.Context, params ListPlanActivitiesParams) (ListPlanActivitiesRes, error)
@@ -1761,7 +1761,7 @@ func (c *Client) sendGetMe(ctx context.Context) (res GetMeRes, err error) {
 
 // GetPlan invokes getPlan operation.
 //
-// Get a plan by ID.
+// Public and limited plans can be read without a token. A private plan is returned only to its owner.
 //
 // GET /api/v1/plans/{planId}
 func (c *Client) GetPlan(ctx context.Context, params GetPlanParams) (GetPlanRes, error) {
@@ -1832,6 +1832,40 @@ func (c *Client) sendGetPlan(ctx context.Context, params GetPlanParams) (res Get
 	r, err := ht.NewRequest(ctx, "GET", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, GetPlanOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+				{},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
 	}
 
 	stage = "SendRequest"
@@ -2107,7 +2141,7 @@ func (c *Client) sendListGroups(ctx context.Context) (res ListGroupsRes, err err
 
 // ListPlanActivities invokes listPlanActivities operation.
 //
-// List activities for a plan.
+// Follows the same visibility rule as getPlan.
 //
 // GET /api/v1/plans/{planId}/activities
 func (c *Client) ListPlanActivities(ctx context.Context, params ListPlanActivitiesParams) (ListPlanActivitiesRes, error) {
@@ -2200,6 +2234,40 @@ func (c *Client) sendListPlanActivities(ctx context.Context, params ListPlanActi
 	r, err := ht.NewRequest(ctx, "GET", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ListPlanActivitiesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+				{},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
 	}
 
 	stage = "SendRequest"

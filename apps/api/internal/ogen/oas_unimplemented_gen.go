@@ -124,7 +124,7 @@ func (UnimplementedHandler) GetMe(ctx context.Context) (r GetMeRes, _ error) {
 
 // GetPlan implements getPlan operation.
 //
-// Get a plan by ID.
+// Public and limited plans can be read without a token. A private plan is returned only to its owner.
 //
 // GET /api/v1/plans/{planId}
 func (UnimplementedHandler) GetPlan(ctx context.Context, params GetPlanParams) (r GetPlanRes, _ error) {
@@ -151,7 +151,7 @@ func (UnimplementedHandler) ListGroups(ctx context.Context) (r ListGroupsRes, _ 
 
 // ListPlanActivities implements listPlanActivities operation.
 //
-// List activities for a plan.
+// Follows the same visibility rule as getPlan.
 //
 // GET /api/v1/plans/{planId}/activities
 func (UnimplementedHandler) ListPlanActivities(ctx context.Context, params ListPlanActivitiesParams) (r ListPlanActivitiesRes, _ error) {

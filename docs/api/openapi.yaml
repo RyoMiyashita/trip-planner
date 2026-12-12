@@ -156,6 +156,10 @@ paths:
       operationId: getPlan
       tags: [Plans]
       summary: Get a plan by ID
+      description: Public and limited plans can be read without a token. A private plan is returned only to its owner.
+      security:
+        - BearerAuth: []
+        - {}
       parameters:
         - $ref: "#/components/parameters/PlanId"
       responses:
@@ -502,6 +506,10 @@ paths:
       operationId: listPlanActivities
       tags: [PlanActivities]
       summary: List activities for a plan
+      description: Follows the same visibility rule as getPlan.
+      security:
+        - BearerAuth: []
+        - {}
       parameters:
         - $ref: "#/components/parameters/PlanId"
         - name: date
