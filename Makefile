@@ -13,7 +13,7 @@ migrate-down: ## Rollback database migrations
 	cd apps/api && go run cmd/migrate/main.go down
 
 generate-api: ## Generate API server code from OpenAPI spec
-	cd apps/api && go run github.com/ogen-go/ogen/cmd/ogen@latest --target internal/ogen --clean ../../docs/api/openapi.yaml
+	cd apps/api && go tool ogen --target internal/ogen --package ogen --clean ../../docs/api/openapi.yaml
 
 generate-client: ## Generate API client code for frontend
 	cd apps/web && npx orval

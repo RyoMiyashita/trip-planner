@@ -7,7 +7,6 @@ import (
 
 	"github.com/go-faster/errors"
 	"github.com/go-faster/jx"
-	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 )
 
@@ -16,7 +15,6 @@ func encodeClonePlanResponse(response ClonePlanRes, w http.ResponseWriter, span 
 	case *PlanResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(201)
-		span.SetStatus(codes.Ok, http.StatusText(201))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -29,7 +27,6 @@ func encodeClonePlanResponse(response ClonePlanRes, w http.ResponseWriter, span 
 	case *ClonePlanUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -42,7 +39,6 @@ func encodeClonePlanResponse(response ClonePlanRes, w http.ResponseWriter, span 
 	case *ClonePlanNotFound:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
-		span.SetStatus(codes.Error, http.StatusText(404))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -62,7 +58,6 @@ func encodeCreateGroupResponse(response CreateGroupRes, w http.ResponseWriter, s
 	case *GroupResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(201)
-		span.SetStatus(codes.Ok, http.StatusText(201))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -75,7 +70,6 @@ func encodeCreateGroupResponse(response CreateGroupRes, w http.ResponseWriter, s
 	case *CreateGroupBadRequest:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(400)
-		span.SetStatus(codes.Error, http.StatusText(400))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -88,7 +82,6 @@ func encodeCreateGroupResponse(response CreateGroupRes, w http.ResponseWriter, s
 	case *CreateGroupUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -108,7 +101,6 @@ func encodeCreatePlanResponse(response CreatePlanRes, w http.ResponseWriter, spa
 	case *PlanResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(201)
-		span.SetStatus(codes.Ok, http.StatusText(201))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -121,7 +113,6 @@ func encodeCreatePlanResponse(response CreatePlanRes, w http.ResponseWriter, spa
 	case *CreatePlanBadRequest:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(400)
-		span.SetStatus(codes.Error, http.StatusText(400))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -134,7 +125,6 @@ func encodeCreatePlanResponse(response CreatePlanRes, w http.ResponseWriter, spa
 	case *CreatePlanUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -154,7 +144,6 @@ func encodeCreatePlanActivityResponse(response CreatePlanActivityRes, w http.Res
 	case *PlanActivityResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(201)
-		span.SetStatus(codes.Ok, http.StatusText(201))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -167,7 +156,6 @@ func encodeCreatePlanActivityResponse(response CreatePlanActivityRes, w http.Res
 	case *CreatePlanActivityBadRequest:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(400)
-		span.SetStatus(codes.Error, http.StatusText(400))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -180,7 +168,6 @@ func encodeCreatePlanActivityResponse(response CreatePlanActivityRes, w http.Res
 	case *CreatePlanActivityUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -193,7 +180,6 @@ func encodeCreatePlanActivityResponse(response CreatePlanActivityRes, w http.Res
 	case *CreatePlanActivityNotFound:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
-		span.SetStatus(codes.Error, http.StatusText(404))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -213,7 +199,6 @@ func encodeCreateScheduleItemResponse(response CreateScheduleItemRes, w http.Res
 	case *ScheduleItemResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(201)
-		span.SetStatus(codes.Ok, http.StatusText(201))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -226,7 +211,6 @@ func encodeCreateScheduleItemResponse(response CreateScheduleItemRes, w http.Res
 	case *CreateScheduleItemBadRequest:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(400)
-		span.SetStatus(codes.Error, http.StatusText(400))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -239,7 +223,6 @@ func encodeCreateScheduleItemResponse(response CreateScheduleItemRes, w http.Res
 	case *CreateScheduleItemUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -252,7 +235,6 @@ func encodeCreateScheduleItemResponse(response CreateScheduleItemRes, w http.Res
 	case *CreateScheduleItemNotFound:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
-		span.SetStatus(codes.Error, http.StatusText(404))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -271,14 +253,12 @@ func encodeDeletePlanResponse(response DeletePlanRes, w http.ResponseWriter, spa
 	switch response := response.(type) {
 	case *DeletePlanNoContent:
 		w.WriteHeader(204)
-		span.SetStatus(codes.Ok, http.StatusText(204))
 
 		return nil
 
 	case *DeletePlanUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -291,7 +271,6 @@ func encodeDeletePlanResponse(response DeletePlanRes, w http.ResponseWriter, spa
 	case *DeletePlanNotFound:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
-		span.SetStatus(codes.Error, http.StatusText(404))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -310,14 +289,12 @@ func encodeDeletePlanActivityResponse(response DeletePlanActivityRes, w http.Res
 	switch response := response.(type) {
 	case *DeletePlanActivityNoContent:
 		w.WriteHeader(204)
-		span.SetStatus(codes.Ok, http.StatusText(204))
 
 		return nil
 
 	case *DeletePlanActivityUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -330,7 +307,6 @@ func encodeDeletePlanActivityResponse(response DeletePlanActivityRes, w http.Res
 	case *DeletePlanActivityNotFound:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
-		span.SetStatus(codes.Error, http.StatusText(404))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -349,14 +325,12 @@ func encodeDeleteScheduleItemResponse(response DeleteScheduleItemRes, w http.Res
 	switch response := response.(type) {
 	case *DeleteScheduleItemNoContent:
 		w.WriteHeader(204)
-		span.SetStatus(codes.Ok, http.StatusText(204))
 
 		return nil
 
 	case *DeleteScheduleItemUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -369,7 +343,6 @@ func encodeDeleteScheduleItemResponse(response DeleteScheduleItemRes, w http.Res
 	case *DeleteScheduleItemNotFound:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
-		span.SetStatus(codes.Error, http.StatusText(404))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -389,7 +362,6 @@ func encodeGetGroupResponse(response GetGroupRes, w http.ResponseWriter, span tr
 	case *GroupResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(200)
-		span.SetStatus(codes.Ok, http.StatusText(200))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -402,7 +374,6 @@ func encodeGetGroupResponse(response GetGroupRes, w http.ResponseWriter, span tr
 	case *GetGroupUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -415,7 +386,6 @@ func encodeGetGroupResponse(response GetGroupRes, w http.ResponseWriter, span tr
 	case *GetGroupNotFound:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
-		span.SetStatus(codes.Error, http.StatusText(404))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -435,7 +405,6 @@ func encodeGetMeResponse(response GetMeRes, w http.ResponseWriter, span trace.Sp
 	case *UserResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(200)
-		span.SetStatus(codes.Ok, http.StatusText(200))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -448,7 +417,6 @@ func encodeGetMeResponse(response GetMeRes, w http.ResponseWriter, span trace.Sp
 	case *ErrorResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -468,7 +436,6 @@ func encodeGetPlanResponse(response GetPlanRes, w http.ResponseWriter, span trac
 	case *PlanResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(200)
-		span.SetStatus(codes.Ok, http.StatusText(200))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -481,7 +448,6 @@ func encodeGetPlanResponse(response GetPlanRes, w http.ResponseWriter, span trac
 	case *ErrorResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
-		span.SetStatus(codes.Error, http.StatusText(404))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -501,7 +467,6 @@ func encodeInviteMemberResponse(response InviteMemberRes, w http.ResponseWriter,
 	case *GroupMemberResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(201)
-		span.SetStatus(codes.Ok, http.StatusText(201))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -514,7 +479,6 @@ func encodeInviteMemberResponse(response InviteMemberRes, w http.ResponseWriter,
 	case *InviteMemberBadRequest:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(400)
-		span.SetStatus(codes.Error, http.StatusText(400))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -527,7 +491,6 @@ func encodeInviteMemberResponse(response InviteMemberRes, w http.ResponseWriter,
 	case *InviteMemberUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -540,7 +503,6 @@ func encodeInviteMemberResponse(response InviteMemberRes, w http.ResponseWriter,
 	case *InviteMemberNotFound:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
-		span.SetStatus(codes.Error, http.StatusText(404))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -560,7 +522,6 @@ func encodeListGroupsResponse(response ListGroupsRes, w http.ResponseWriter, spa
 	case *GroupListResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(200)
-		span.SetStatus(codes.Ok, http.StatusText(200))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -573,7 +534,6 @@ func encodeListGroupsResponse(response ListGroupsRes, w http.ResponseWriter, spa
 	case *ErrorResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -593,7 +553,6 @@ func encodeListPlanActivitiesResponse(response ListPlanActivitiesRes, w http.Res
 	case *PlanActivityListResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(200)
-		span.SetStatus(codes.Ok, http.StatusText(200))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -606,7 +565,6 @@ func encodeListPlanActivitiesResponse(response ListPlanActivitiesRes, w http.Res
 	case *ErrorResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
-		span.SetStatus(codes.Error, http.StatusText(404))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -624,7 +582,6 @@ func encodeListPlanActivitiesResponse(response ListPlanActivitiesRes, w http.Res
 func encodeListPlansResponse(response *PlanListResponse, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
-	span.SetStatus(codes.Ok, http.StatusText(200))
 
 	e := new(jx.Encoder)
 	response.Encode(e)
@@ -640,7 +597,6 @@ func encodeListScheduleItemsResponse(response ListScheduleItemsRes, w http.Respo
 	case *ScheduleItemListResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(200)
-		span.SetStatus(codes.Ok, http.StatusText(200))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -653,7 +609,6 @@ func encodeListScheduleItemsResponse(response ListScheduleItemsRes, w http.Respo
 	case *ListScheduleItemsUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -666,7 +621,6 @@ func encodeListScheduleItemsResponse(response ListScheduleItemsRes, w http.Respo
 	case *ListScheduleItemsNotFound:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
-		span.SetStatus(codes.Error, http.StatusText(404))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -686,7 +640,6 @@ func encodeLoginResponse(response LoginRes, w http.ResponseWriter, span trace.Sp
 	case *AuthResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(200)
-		span.SetStatus(codes.Ok, http.StatusText(200))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -699,7 +652,6 @@ func encodeLoginResponse(response LoginRes, w http.ResponseWriter, span trace.Sp
 	case *ErrorResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -719,7 +671,6 @@ func encodeRegisterResponse(response RegisterRes, w http.ResponseWriter, span tr
 	case *AuthResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(201)
-		span.SetStatus(codes.Ok, http.StatusText(201))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -732,7 +683,6 @@ func encodeRegisterResponse(response RegisterRes, w http.ResponseWriter, span tr
 	case *RegisterBadRequest:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(400)
-		span.SetStatus(codes.Error, http.StatusText(400))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -745,7 +695,6 @@ func encodeRegisterResponse(response RegisterRes, w http.ResponseWriter, span tr
 	case *RegisterConflict:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(409)
-		span.SetStatus(codes.Error, http.StatusText(409))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -764,14 +713,12 @@ func encodeRemoveMemberResponse(response RemoveMemberRes, w http.ResponseWriter,
 	switch response := response.(type) {
 	case *RemoveMemberNoContent:
 		w.WriteHeader(204)
-		span.SetStatus(codes.Ok, http.StatusText(204))
 
 		return nil
 
 	case *RemoveMemberUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -784,7 +731,6 @@ func encodeRemoveMemberResponse(response RemoveMemberRes, w http.ResponseWriter,
 	case *RemoveMemberNotFound:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
-		span.SetStatus(codes.Error, http.StatusText(404))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -804,7 +750,6 @@ func encodeUpdatePlanResponse(response UpdatePlanRes, w http.ResponseWriter, spa
 	case *PlanResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(200)
-		span.SetStatus(codes.Ok, http.StatusText(200))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -817,7 +762,6 @@ func encodeUpdatePlanResponse(response UpdatePlanRes, w http.ResponseWriter, spa
 	case *UpdatePlanBadRequest:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(400)
-		span.SetStatus(codes.Error, http.StatusText(400))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -830,7 +774,6 @@ func encodeUpdatePlanResponse(response UpdatePlanRes, w http.ResponseWriter, spa
 	case *UpdatePlanUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -843,7 +786,6 @@ func encodeUpdatePlanResponse(response UpdatePlanRes, w http.ResponseWriter, spa
 	case *UpdatePlanNotFound:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
-		span.SetStatus(codes.Error, http.StatusText(404))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -863,7 +805,6 @@ func encodeUpdatePlanActivityResponse(response UpdatePlanActivityRes, w http.Res
 	case *PlanActivityResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(200)
-		span.SetStatus(codes.Ok, http.StatusText(200))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -876,7 +817,6 @@ func encodeUpdatePlanActivityResponse(response UpdatePlanActivityRes, w http.Res
 	case *UpdatePlanActivityBadRequest:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(400)
-		span.SetStatus(codes.Error, http.StatusText(400))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -889,7 +829,6 @@ func encodeUpdatePlanActivityResponse(response UpdatePlanActivityRes, w http.Res
 	case *UpdatePlanActivityUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -902,7 +841,6 @@ func encodeUpdatePlanActivityResponse(response UpdatePlanActivityRes, w http.Res
 	case *UpdatePlanActivityNotFound:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
-		span.SetStatus(codes.Error, http.StatusText(404))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -922,7 +860,6 @@ func encodeUpdateScheduleItemResponse(response UpdateScheduleItemRes, w http.Res
 	case *ScheduleItemResponse:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(200)
-		span.SetStatus(codes.Ok, http.StatusText(200))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -935,7 +872,6 @@ func encodeUpdateScheduleItemResponse(response UpdateScheduleItemRes, w http.Res
 	case *UpdateScheduleItemBadRequest:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(400)
-		span.SetStatus(codes.Error, http.StatusText(400))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -948,7 +884,6 @@ func encodeUpdateScheduleItemResponse(response UpdateScheduleItemRes, w http.Res
 	case *UpdateScheduleItemUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
-		span.SetStatus(codes.Error, http.StatusText(401))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
@@ -961,7 +896,6 @@ func encodeUpdateScheduleItemResponse(response UpdateScheduleItemRes, w http.Res
 	case *UpdateScheduleItemNotFound:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
-		span.SetStatus(codes.Error, http.StatusText(404))
 
 		e := new(jx.Encoder)
 		response.Encode(e)
