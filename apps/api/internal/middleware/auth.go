@@ -3,7 +3,7 @@ package middleware
 import (
 	"context"
 	"errors"
-	"fmt"
+	"strconv"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/miyazi/trip-planner/apps/api/internal/ogen"
@@ -47,8 +47,10 @@ func (s *SecurityHandler) HandleBearerAuth(ctx context.Context, operationName og
 		return ctx, err
 	}
 
-	var userID uint64
-	fmt.Sscanf(sub, "%d", &userID)
+	userID, err := strconv.ParseUint(sub, 10, 64)
+	if err != nil || userID == 0 {
+		return ctx, errors.New("invalid subject")
+	}
 	return context.WithValue(ctx, UserIDKey, userID), nil
 }
 

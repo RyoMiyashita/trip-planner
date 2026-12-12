@@ -88,10 +88,10 @@ func (u *PlanActivityUsecase) Create(ctx context.Context, planID, userID uint64,
 	}
 
 	activity := &domain.PlanActivity{
-		PlanID:   planID,
-		Date:     date,
-		Title:    req.Title,
-		Category: req.Category,
+		PlanID:    planID,
+		Date:      date,
+		Title:     req.Title,
+		Category:  req.Category,
 		CreatedBy: userID,
 	}
 
