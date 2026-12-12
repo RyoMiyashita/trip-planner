@@ -23,7 +23,11 @@ func main() {
 	if err != nil {
 		log.Fatalf("db connect: %v", err)
 	}
-	defer database.Close()
+	defer func() {
+		if err := database.Close(); err != nil {
+			log.Printf("db close: %v", err)
+		}
+	}()
 
 	h := handler.New(database, cfg)
 	secHandler := middleware.NewSecurityHandler(cfg.JWTSecret)

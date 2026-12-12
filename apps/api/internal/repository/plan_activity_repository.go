@@ -117,4 +117,3 @@ func planActivityToDomain(a dbgen.PlanActivity) *domain.PlanActivity {
 		UpdatedAt:     a.UpdatedAt,
 	}
 }
-
