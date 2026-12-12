@@ -44,7 +44,7 @@
 
 | カテゴリ | 技術 | 用途 |
 |---|---|---|
-| Frontend | React 18 + TypeScript + Vite | UI |
+| Frontend | React 19 + TypeScript + Vite | UI |
 | Frontend | TanStack Query | サーバーステート管理 |
 | Frontend | Zustand | クライアントステート管理 |
 | Frontend | React Hook Form + Zod | フォーム・バリデーション |
