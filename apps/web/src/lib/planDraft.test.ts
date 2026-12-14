@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import type { PlanDraft, PlanDraftChatMessage } from "../types/api.ts";
 import {
   CHAT_MAX_MESSAGES,
@@ -14,7 +14,8 @@ import {
   withStartDate,
 } from "./planDraft.ts";
 
-// Run with `npm test` (Node's built in test runner; no browser needed).
+// Run with `npm test`. These need no DOM; the screen tests are next to the
+// components.
 
 function draft(overrides: Partial<PlanDraft> = {}): PlanDraft {
   return { title: "長野の旅", activities: [], ...overrides };
