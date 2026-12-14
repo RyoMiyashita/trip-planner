@@ -8,12 +8,25 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// ChatPlanDraft implements chatPlanDraft operation.
+	//
+	// Stateless. The client keeps the conversation and the current draft and sends both on every call.
+	// Nothing is saved until the draft is committed.
+	//
+	// POST /api/v1/plan-drafts/chat
+	ChatPlanDraft(ctx context.Context, req *PlanDraftChatRequest) (ChatPlanDraftRes, error)
 	// ClonePlan implements clonePlan operation.
 	//
 	// Clone a plan.
 	//
 	// POST /api/v1/plans/{planId}/clone
 	ClonePlan(ctx context.Context, params ClonePlanParams) (ClonePlanRes, error)
+	// CommitPlanDraft implements commitPlanDraft operation.
+	//
+	// Save a plan draft as a plan with its activities.
+	//
+	// POST /api/v1/plan-drafts/commit
+	CommitPlanDraft(ctx context.Context, req *CommitPlanDraftRequest) (CommitPlanDraftRes, error)
 	// CreateGroup implements createGroup operation.
 	//
 	// Create a new group.
@@ -70,7 +83,7 @@ type Handler interface {
 	GetMe(ctx context.Context) (GetMeRes, error)
 	// GetPlan implements getPlan operation.
 	//
-	// Get a plan by ID.
+	// Public and limited plans can be read without a token. A private plan is returned only to its owner.
 	//
 	// GET /api/v1/plans/{planId}
 	GetPlan(ctx context.Context, params GetPlanParams) (GetPlanRes, error)
@@ -88,7 +101,7 @@ type Handler interface {
 	ListGroups(ctx context.Context) (ListGroupsRes, error)
 	// ListPlanActivities implements listPlanActivities operation.
 	//
-	// List activities for a plan.
+	// Follows the same visibility rule as getPlan.
 	//
 	// GET /api/v1/plans/{planId}/activities
 	ListPlanActivities(ctx context.Context, params ListPlanActivitiesParams) (ListPlanActivitiesRes, error)

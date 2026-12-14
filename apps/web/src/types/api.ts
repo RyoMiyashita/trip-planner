@@ -38,6 +38,15 @@ export interface Group {
   created_at: string;
 }
 
+export type PlanActivityCategory =
+  | "transport"
+  | "sightseeing"
+  | "meal"
+  | "accommodation"
+  | "activity"
+  | "shopping"
+  | "other";
+
 export interface PlanActivity {
   id: number;
   plan_id: number;
@@ -47,14 +56,7 @@ export interface PlanActivity {
   title: string;
   description?: string;
   location?: string;
-  category:
-    | "transport"
-    | "sightseeing"
-    | "meal"
-    | "accommodation"
-    | "activity"
-    | "shopping"
-    | "other";
+  category: PlanActivityCategory;
   sort_order: number;
   estimated_cost?: number;
   memo?: string;
@@ -74,4 +76,38 @@ export interface ScheduleItem {
   type: "transport" | "accommodation" | "activity" | "meal" | "other";
   created_by: number;
   created_at: string;
+}
+
+// A plan that is not saved yet, built in the chat on /plans/new.
+export interface PlanDraftActivity {
+  /** 1 is the first day of the trip. */
+  day: number;
+  start_time?: string;
+  end_time?: string;
+  title: string;
+  description?: string;
+  location?: string;
+  category: PlanActivityCategory;
+  estimated_cost?: number;
+  memo?: string;
+}
+
+export interface PlanDraft {
+  title: string;
+  description?: string;
+  destination?: string;
+  start_date?: string;
+  end_date?: string;
+  budget?: number;
+  activities: PlanDraftActivity[];
+}
+
+export interface PlanDraftChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface PlanDraftChatResponse {
+  reply: string;
+  draft?: PlanDraft;
 }

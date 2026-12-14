@@ -34,7 +34,9 @@ func findAuthorization(h http.Header, prefix string) (string, bool) {
 
 // operationRolesBearerAuth is a private map storing roles per operation.
 var operationRolesBearerAuth = map[string][]string{
+	ChatPlanDraftOperation:      []string{},
 	ClonePlanOperation:          []string{},
+	CommitPlanDraftOperation:    []string{},
 	CreateGroupOperation:        []string{},
 	CreatePlanOperation:         []string{},
 	CreatePlanActivityOperation: []string{},
@@ -44,8 +46,10 @@ var operationRolesBearerAuth = map[string][]string{
 	DeleteScheduleItemOperation: []string{},
 	GetGroupOperation:           []string{},
 	GetMeOperation:              []string{},
+	GetPlanOperation:            []string{},
 	InviteMemberOperation:       []string{},
 	ListGroupsOperation:         []string{},
+	ListPlanActivitiesOperation: []string{},
 	ListScheduleItemsOperation:  []string{},
 	RemoveMemberOperation:       []string{},
 	UpdatePlanOperation:         []string{},

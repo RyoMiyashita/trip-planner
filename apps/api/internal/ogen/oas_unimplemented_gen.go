@@ -13,12 +13,31 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// ChatPlanDraft implements chatPlanDraft operation.
+//
+// Stateless. The client keeps the conversation and the current draft and sends both on every call.
+// Nothing is saved until the draft is committed.
+//
+// POST /api/v1/plan-drafts/chat
+func (UnimplementedHandler) ChatPlanDraft(ctx context.Context, req *PlanDraftChatRequest) (r ChatPlanDraftRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ClonePlan implements clonePlan operation.
 //
 // Clone a plan.
 //
 // POST /api/v1/plans/{planId}/clone
 func (UnimplementedHandler) ClonePlan(ctx context.Context, params ClonePlanParams) (r ClonePlanRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CommitPlanDraft implements commitPlanDraft operation.
+//
+// Save a plan draft as a plan with its activities.
+//
+// POST /api/v1/plan-drafts/commit
+func (UnimplementedHandler) CommitPlanDraft(ctx context.Context, req *CommitPlanDraftRequest) (r CommitPlanDraftRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -105,7 +124,7 @@ func (UnimplementedHandler) GetMe(ctx context.Context) (r GetMeRes, _ error) {
 
 // GetPlan implements getPlan operation.
 //
-// Get a plan by ID.
+// Public and limited plans can be read without a token. A private plan is returned only to its owner.
 //
 // GET /api/v1/plans/{planId}
 func (UnimplementedHandler) GetPlan(ctx context.Context, params GetPlanParams) (r GetPlanRes, _ error) {
@@ -132,7 +151,7 @@ func (UnimplementedHandler) ListGroups(ctx context.Context) (r ListGroupsRes, _ 
 
 // ListPlanActivities implements listPlanActivities operation.
 //
-// List activities for a plan.
+// Follows the same visibility rule as getPlan.
 //
 // GET /api/v1/plans/{planId}/activities
 func (UnimplementedHandler) ListPlanActivities(ctx context.Context, params ListPlanActivitiesParams) (r ListPlanActivitiesRes, _ error) {

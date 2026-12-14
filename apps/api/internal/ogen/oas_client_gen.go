@@ -29,12 +29,25 @@ func trimTrailingSlashes(u *url.URL) {
 
 // Invoker invokes operations described by OpenAPI v3 specification.
 type Invoker interface {
+	// ChatPlanDraft invokes chatPlanDraft operation.
+	//
+	// Stateless. The client keeps the conversation and the current draft and sends both on every call.
+	// Nothing is saved until the draft is committed.
+	//
+	// POST /api/v1/plan-drafts/chat
+	ChatPlanDraft(ctx context.Context, request *PlanDraftChatRequest) (ChatPlanDraftRes, error)
 	// ClonePlan invokes clonePlan operation.
 	//
 	// Clone a plan.
 	//
 	// POST /api/v1/plans/{planId}/clone
 	ClonePlan(ctx context.Context, params ClonePlanParams) (ClonePlanRes, error)
+	// CommitPlanDraft invokes commitPlanDraft operation.
+	//
+	// Save a plan draft as a plan with its activities.
+	//
+	// POST /api/v1/plan-drafts/commit
+	CommitPlanDraft(ctx context.Context, request *CommitPlanDraftRequest) (CommitPlanDraftRes, error)
 	// CreateGroup invokes createGroup operation.
 	//
 	// Create a new group.
@@ -91,7 +104,7 @@ type Invoker interface {
 	GetMe(ctx context.Context) (GetMeRes, error)
 	// GetPlan invokes getPlan operation.
 	//
-	// Get a plan by ID.
+	// Public and limited plans can be read without a token. A private plan is returned only to its owner.
 	//
 	// GET /api/v1/plans/{planId}
 	GetPlan(ctx context.Context, params GetPlanParams) (GetPlanRes, error)
@@ -109,7 +122,7 @@ type Invoker interface {
 	ListGroups(ctx context.Context) (ListGroupsRes, error)
 	// ListPlanActivities invokes listPlanActivities operation.
 	//
-	// List activities for a plan.
+	// Follows the same visibility rule as getPlan.
 	//
 	// GET /api/v1/plans/{planId}/activities
 	ListPlanActivities(ctx context.Context, params ListPlanActivitiesParams) (ListPlanActivitiesRes, error)
@@ -202,6 +215,123 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 		return c.serverURL
 	}
 	return u
+}
+
+// ChatPlanDraft invokes chatPlanDraft operation.
+//
+// Stateless. The client keeps the conversation and the current draft and sends both on every call.
+// Nothing is saved until the draft is committed.
+//
+// POST /api/v1/plan-drafts/chat
+func (c *Client) ChatPlanDraft(ctx context.Context, request *PlanDraftChatRequest) (ChatPlanDraftRes, error) {
+	res, err := c.sendChatPlanDraft(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendChatPlanDraft(ctx context.Context, request *PlanDraftChatRequest) (res ChatPlanDraftRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("chatPlanDraft"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/plan-drafts/chat"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ChatPlanDraftOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/plan-drafts/chat"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeChatPlanDraftRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ChatPlanDraftOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeChatPlanDraftResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
 }
 
 // ClonePlan invokes clonePlan operation.
@@ -329,6 +459,122 @@ func (c *Client) sendClonePlan(ctx context.Context, params ClonePlanParams) (res
 
 	stage = "DecodeResponse"
 	result, err := decodeClonePlanResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// CommitPlanDraft invokes commitPlanDraft operation.
+//
+// Save a plan draft as a plan with its activities.
+//
+// POST /api/v1/plan-drafts/commit
+func (c *Client) CommitPlanDraft(ctx context.Context, request *CommitPlanDraftRequest) (CommitPlanDraftRes, error) {
+	res, err := c.sendCommitPlanDraft(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendCommitPlanDraft(ctx context.Context, request *CommitPlanDraftRequest) (res CommitPlanDraftRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("commitPlanDraft"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/plan-drafts/commit"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CommitPlanDraftOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/plan-drafts/commit"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCommitPlanDraftRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, CommitPlanDraftOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCommitPlanDraftResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -1515,7 +1761,7 @@ func (c *Client) sendGetMe(ctx context.Context) (res GetMeRes, err error) {
 
 // GetPlan invokes getPlan operation.
 //
-// Get a plan by ID.
+// Public and limited plans can be read without a token. A private plan is returned only to its owner.
 //
 // GET /api/v1/plans/{planId}
 func (c *Client) GetPlan(ctx context.Context, params GetPlanParams) (GetPlanRes, error) {
@@ -1586,6 +1832,40 @@ func (c *Client) sendGetPlan(ctx context.Context, params GetPlanParams) (res Get
 	r, err := ht.NewRequest(ctx, "GET", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, GetPlanOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+				{},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
 	}
 
 	stage = "SendRequest"
@@ -1861,7 +2141,7 @@ func (c *Client) sendListGroups(ctx context.Context) (res ListGroupsRes, err err
 
 // ListPlanActivities invokes listPlanActivities operation.
 //
-// List activities for a plan.
+// Follows the same visibility rule as getPlan.
 //
 // GET /api/v1/plans/{planId}/activities
 func (c *Client) ListPlanActivities(ctx context.Context, params ListPlanActivitiesParams) (ListPlanActivitiesRes, error) {
@@ -1954,6 +2234,40 @@ func (c *Client) sendListPlanActivities(ctx context.Context, params ListPlanActi
 	r, err := ht.NewRequest(ctx, "GET", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ListPlanActivitiesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+				{},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
 	}
 
 	stage = "SendRequest"

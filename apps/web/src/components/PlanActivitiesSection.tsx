@@ -24,54 +24,15 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { Plus, Trash2, Pencil, Clock, MapPin, StickyNote } from "lucide-react";
 import {
-  Car,
-  Eye,
-  Utensils,
-  Home,
-  Star,
-  ShoppingBag,
-  Circle,
-  Plus,
-  Trash2,
-  Pencil,
-  Clock,
-  MapPin,
-  StickyNote,
-} from "lucide-react";
-import type { PlanActivity } from "@/types/api";
+  categoryColors,
+  categoryIcons,
+  categoryLabels,
+} from "@/lib/activityCategory";
+import type { PlanActivity, PlanActivityCategory } from "@/types/api";
 
-type ActivityCategory = PlanActivity["category"];
-
-const categoryIcons: Record<ActivityCategory, React.ElementType> = {
-  transport: Car,
-  sightseeing: Eye,
-  meal: Utensils,
-  accommodation: Home,
-  activity: Star,
-  shopping: ShoppingBag,
-  other: Circle,
-};
-
-const categoryLabels: Record<ActivityCategory, string> = {
-  transport: "移動",
-  sightseeing: "観光",
-  meal: "食事",
-  accommodation: "宿泊",
-  activity: "アクティビティ",
-  shopping: "買い物",
-  other: "その他",
-};
-
-const categoryColors: Record<ActivityCategory, string> = {
-  transport: "bg-blue-100 text-blue-700 border-blue-200",
-  sightseeing: "bg-amber-100 text-amber-700 border-amber-200",
-  meal: "bg-orange-100 text-orange-700 border-orange-200",
-  accommodation: "bg-purple-100 text-purple-700 border-purple-200",
-  activity: "bg-green-100 text-green-700 border-green-200",
-  shopping: "bg-pink-100 text-pink-700 border-pink-200",
-  other: "bg-gray-100 text-gray-700 border-gray-200",
-};
+type ActivityCategory = PlanActivityCategory;
 
 interface ActivityFormData {
   date: string;
@@ -313,7 +274,8 @@ export function PlanActivitiesSection({
               {dayActivities.length > 0 ? (
                 <div className="relative space-y-0 ml-2">
                   {dayActivities.map((activity, idx) => {
-                    const Icon = categoryIcons[activity.category] ?? Circle;
+                    const Icon =
+                      categoryIcons[activity.category] ?? categoryIcons.other;
                     const colorClass =
                       categoryColors[activity.category] ?? categoryColors.other;
 

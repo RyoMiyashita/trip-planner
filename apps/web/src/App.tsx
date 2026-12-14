@@ -9,6 +9,7 @@ import { RegisterPage } from "@/pages/RegisterPage";
 import { PlansPage } from "@/pages/PlansPage";
 import { PlanDetailPage } from "@/pages/PlanDetailPage";
 import { CreatePlanPage } from "@/pages/CreatePlanPage";
+import { ChatPlanPage } from "@/pages/ChatPlanPage";
 import { EditPlanPage } from "@/pages/EditPlanPage";
 import { GroupsPage } from "@/pages/GroupsPage";
 import { GroupDetailPage } from "@/pages/GroupDetailPage";
@@ -33,6 +34,14 @@ export default function App() {
             <Route path="plans/:id" element={<PlanDetailPage />} />
             <Route
               path="plans/new"
+              element={
+                <ProtectedRoute>
+                  <ChatPlanPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="plans/new/manual"
               element={
                 <ProtectedRoute>
                   <CreatePlanPage />

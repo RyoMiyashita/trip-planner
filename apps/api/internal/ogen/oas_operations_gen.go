@@ -6,7 +6,9 @@ package ogen
 type OperationName = string
 
 const (
+	ChatPlanDraftOperation      OperationName = "ChatPlanDraft"
 	ClonePlanOperation          OperationName = "ClonePlan"
+	CommitPlanDraftOperation    OperationName = "CommitPlanDraft"
 	CreateGroupOperation        OperationName = "CreateGroup"
 	CreatePlanOperation         OperationName = "CreatePlan"
 	CreatePlanActivityOperation OperationName = "CreatePlanActivity"

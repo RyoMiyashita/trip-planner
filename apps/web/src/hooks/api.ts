@@ -3,6 +3,9 @@ import api from "@/lib/axios";
 import type {
   Plan,
   PlanActivity,
+  PlanDraft,
+  PlanDraftChatMessage,
+  PlanDraftChatResponse,
   Group,
   ScheduleItem,
   User,
@@ -222,5 +225,29 @@ export function useDeleteScheduleItem(groupId: number) {
     mutationFn: (itemId: number) =>
       api.delete(`/groups/${groupId}/schedule/${itemId}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["schedule", groupId] }),
+  });
+}
+
+// Plan drafts (chat based plan creation)
+export function useChatPlanDraft() {
+  return useMutation({
+    mutationFn: (data: {
+      messages: PlanDraftChatMessage[];
+      draft?: PlanDraft;
+    }) =>
+      api
+        .post<PlanDraftChatResponse>("/plan-drafts/chat", data)
+        .then((r) => r.data),
+  });
+}
+
+export function useCommitPlanDraft() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { draft: PlanDraft; visibility: Plan["visibility"] }) =>
+      api
+        .post<{ plan: Plan }>("/plan-drafts/commit", data)
+        .then((r) => r.data.plan),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["plans"] }),
   });
 }
